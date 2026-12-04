@@ -397,6 +397,8 @@
     .btn:hover { opacity: 0.88; }
     .btn-sm { padding: 5px 9px; font-size: 0.78rem; }
     .btn-primary { background: #0284c7; color: #fff; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-purple { background: #7e22ce; color: #fff; }
     .btn-warn { background: #d97706; color: #fff; }
     .btn-danger { background: #dc2626; color: #fff; }
 
@@ -710,9 +712,9 @@
       <div class="recent-logs" id="recentLogs"></div>
     </div>
 
-    <!-- 3. カスタマイズセクション -->
+    <!-- 3. カスタマイズ・バックアップセクション -->
     <div class="card">
-      <h2>3. アイコン画像・ブキ・状況原因のカスタマイズ</h2>
+      <h2>3. アイコン画像・ブキ・バックアップ設定</h2>
 
       <!-- 方法C：アイコン画像設定 -->
       <div class="icon-box">
@@ -731,6 +733,25 @@
         </div>
         <div class="icon-hint" id="iconStatusHint"></div>
         <div class="tag-list" id="iconManageTags"></div>
+      </div>
+
+      <!-- 丸ごとバックアップ（JSON出力・読み込み） -->
+      <div class="icon-box">
+        <div class="sub-label">💾 データ＆アイコン丸ごとバックアップ（PC ⇄ スマホ間の移行・復元用）</div>
+        <div class="search-row">
+          <button class="btn btn-success" id="exportBackupBtn">📤 丸ごとバックアップ保存（JSON出力）</button>
+          <label class="btn btn-primary" style="cursor:pointer;">
+            📥 バックアップを読み込む（上書き復元）
+            <input type="file" id="importOverwriteInput" accept=".json,application/json" style="display:none;" />
+          </label>
+          <label class="btn btn-purple" style="cursor:pointer;">
+            🔀 バックアップを合体（追加マージ）
+            <input type="file" id="importMergeInput" accept=".json,application/json" style="display:none;" />
+          </label>
+        </div>
+        <div class="icon-hint" id="backupStatusHint">
+          ※ 戦績ログ・設定済みアイコン画像・追加したブキ・状況原因タグをすべて1つのJSONファイルに保存・復元できます。
+        </div>
       </div>
 
       <div class="sub-label">マイナーチェンジや未登録ブキを候補に追加（キル・デス共通）</div>
@@ -1175,43 +1196,42 @@
       return assist || "ソロ";
     }
 
+    function normalizeLogEntry(o) {
+      return {
+        id: o.id || (Date.now() + Math.random()),
+        ts: typeof o.ts === "number" ? o.ts : undefined,
+        time: o.time || "",
+        type: o.type === "kill" ? "kill" : "death",
+        mode: o.mode || "",
+        rule: normalizeLegacyRule(o.rule || RULES[0]),
+        stage: o.stage || "",
+        category: o.category || "その他",
+        subGroup: o.subGroup || "",
+        detail: o.detail || o.reason || "その他",
+        enemySp: o.enemySp || "",
+        killFactor: o.killFactor || "",
+        assist: normalizeLegacyAssist(o.assist, o.type === "kill" ? "kill" : "death"),
+        situation: o.situation || "",
+        indirect: Array.isArray(o.indirect) ? o.indirect : []
+      };
+    }
+
     let logs = JSON.parse(localStorage.getItem(KEY_LOGS_V4) || "null");
     if (!logs) {
       const v3 = JSON.parse(localStorage.getItem(KEY_LOGS_V3) || "null");
       const v2 = JSON.parse(localStorage.getItem(KEY_LOGS_V2) || "null");
       const v1 = JSON.parse(localStorage.getItem(KEY_LOGS_V1) || "null");
       if (v3) {
-        logs = v3.map(o => ({ ...o, type: "death", mode: "", rule: normalizeLegacyRule(o.rule), killFactor: "", assist: "", enemySp: "", indirect: [] }));
+        logs = v3.map(o => normalizeLogEntry({ ...o, type: "death" }));
       } else if (v2) {
-        logs = v2.map(o => ({ ...o, type: "death", mode: "", rule: normalizeLegacyRule(o.rule), stage: o.stage || "", killFactor: "", assist: "", enemySp: "", indirect: [] }));
+        logs = v2.map(o => normalizeLogEntry({ ...o, type: "death" }));
       } else if (v1) {
-        logs = v1.map(o => ({
-          id: o.id || Date.now() + Math.random(),
-          time: o.time || "",
-          type: "death",
-          mode: "",
-          rule: normalizeLegacyRule(o.rule || RULES[0]),
-          stage: "",
-          category: "その他",
-          subGroup: "旧記録",
-          detail: o.reason || "その他",
-          killFactor: "",
-          assist: "",
-          enemySp: "",
-          situation: o.reason || "",
-          indirect: []
-        }));
+        logs = v1.map(o => normalizeLogEntry({ ...o, type: "death", category: "その他", subGroup: "旧記録", situation: o.reason || "" }));
       } else {
         logs = [];
       }
     } else {
-      logs = logs.map(l => ({
-        ...l,
-        mode: l.mode || "",
-        rule: normalizeLegacyRule(l.rule),
-        assist: normalizeLegacyAssist(l.assist, l.type),
-        enemySp: l.enemySp || ""
-      }));
+      logs = logs.map(normalizeLogEntry);
     }
 
     let customWeapons = JSON.parse(localStorage.getItem(KEY_CUSTOM_WEAPONS) || "[]");
@@ -3045,7 +3065,8 @@
       renderModeSwitch();
       renderRecordModeTabs();
       renderRecordRuleTabs();
-      renderIconManageSection();
+      renderRecordStageUI();
+      renderCustomizeSection();
       renderModeDynamicArea();
       renderStats();
     }
@@ -3105,6 +3126,157 @@
       });
     }
 
+    // ======== 丸ごとバックアップ出力・読み込み処理 ========
+    document.getElementById("exportBackupBtn").onclick = () => {
+      const payload = {
+        app: "splatoon3_barrel_stats_backup",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        data: {
+          logs,
+          customIcons,
+          customWeapons,
+          situations,
+          selectedMode,
+          selectedRule,
+          selectedStage,
+          recentStages
+        }
+      };
+      const jsonStr = JSON.stringify(payload);
+      const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `splatoon3_backup_${toYMD(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`📤 バックアップを保存しました（戦績:${logs.length}件 / アイコン:${Object.keys(customIcons).length}個）`);
+    };
+
+    function handleBackupImport(file, mode) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onerror = () => alert("バックアップファイルの読み込みに失敗しました。");
+      reader.onload = () => {
+        let parsed;
+        try {
+          parsed = JSON.parse(reader.result);
+        } catch (err) {
+          alert("正しいJSONバックアップファイルではありません。");
+          return;
+        }
+        if (!parsed || parsed.app !== "splatoon3_barrel_stats_backup" || !parsed.data) {
+          alert("このツールで出力したバックアップファイルではないようです。");
+          return;
+        }
+        const d = parsed.data;
+        const incomingLogs = Array.isArray(d.logs) ? d.logs.map(normalizeLogEntry) : [];
+        const incomingIcons = (d.customIcons && typeof d.customIcons === "object") ? d.customIcons : {};
+        const incomingWeapons = Array.isArray(d.customWeapons) ? d.customWeapons : [];
+        const incomingSituations = Array.isArray(d.situations) ? d.situations : [];
+
+        const actionLabel = mode === "overwrite"
+          ? "【上書き復元】現在のデータ・アイコンをすべて消して、バックアップファイルの内容で置き換えます。"
+          : "【追加マージ】現在のデータに、バックアップファイルの戦績・アイコン・カスタム項目を追加合体します。";
+
+        if (!confirm(`${actionLabel}\n\nバックアップ内容：戦績 ${incomingLogs.length}件 / アイコン ${Object.keys(incomingIcons).length}個\nよろしいですか？`)) {
+          return;
+        }
+
+        // ロールバック用スナップショット
+        const prev = {
+          logs: [...logs],
+          customIcons: { ...customIcons },
+          customWeapons: [...customWeapons],
+          situations: [...situations],
+          selectedMode,
+          selectedRule,
+          selectedStage,
+          recentStages: [...recentStages]
+        };
+
+        if (mode === "overwrite") {
+          logs = incomingLogs;
+          customIcons = { ...incomingIcons };
+          customWeapons = incomingWeapons.filter(w => w && w.cls && w.name);
+          situations = incomingSituations.length > 0 ? [...incomingSituations] : [...DEFAULT_SITUATIONS];
+          if (d.selectedMode && MODES.includes(d.selectedMode)) selectedMode = d.selectedMode;
+          if (d.selectedRule) {
+            const nr = normalizeLegacyRule(d.selectedRule);
+            if (RULES.includes(nr)) selectedRule = nr;
+          }
+          if (typeof d.selectedStage === "string") selectedStage = d.selectedStage;
+          if (Array.isArray(d.recentStages)) recentStages = [...d.recentStages].slice(0, 4);
+        } else {
+          const existingIds = new Set(logs.map(l => l.id));
+          let addedLogs = 0;
+          incomingLogs.forEach(il => {
+            if (!existingIds.has(il.id)) {
+              logs.push(il);
+              existingIds.add(il.id);
+              addedLogs++;
+            }
+          });
+          logs.sort((a, b) => {
+            const da = parseLogDate(a);
+            const db = parseLogDate(b);
+            return (da ? da.getTime() : 0) - (db ? db.getTime() : 0);
+          });
+
+          customIcons = { ...customIcons, ...incomingIcons };
+
+          const existingWeaponNames = new Set(getAllWeaponsList().map(w => w.name));
+          incomingWeapons.forEach(w => {
+            if (w && w.cls && w.name && !existingWeaponNames.has(w.name)) {
+              customWeapons.push({ cls: w.cls, name: w.name });
+              existingWeaponNames.add(w.name);
+            }
+          });
+
+          incomingSituations.forEach(s => {
+            if (typeof s === "string" && s.trim() && !situations.includes(s)) {
+              situations.push(s);
+            }
+          });
+
+          if (Array.isArray(d.recentStages)) {
+            recentStages = [...new Set([...recentStages, ...d.recentStages])].slice(0, 4);
+          }
+        }
+
+        if (!save()) {
+          // 容量オーバー時はロールバック
+          logs = prev.logs;
+          customIcons = prev.customIcons;
+          customWeapons = prev.customWeapons;
+          situations = prev.situations;
+          selectedMode = prev.selectedMode;
+          selectedRule = prev.selectedRule;
+          selectedStage = prev.selectedStage;
+          recentStages = prev.recentStages;
+          return;
+        }
+
+        refreshAllUIs();
+        alert(`復元が完了しました！\n現在の合計：戦績 ${logs.length}件 ／ 登録アイコン ${Object.keys(customIcons).length}個`);
+      };
+      reader.readAsText(file, "UTF-8");
+    }
+
+    document.getElementById("importOverwriteInput").onchange = (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = "";
+      handleBackupImport(file, "overwrite");
+    };
+
+    document.getElementById("importMergeInput").onchange = (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = "";
+      handleBackupImport(file, "merge");
+    };
+
+    // ======== アイコン画像個別・一括設定イベント ========
     document.getElementById("iconSingleInput").onchange = async (e) => {
       const file = e.target.files && e.target.files[0];
       e.target.value = "";
