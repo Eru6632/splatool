@@ -1,0 +1,3291 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>スプラ3 バレルスピナー キル/デス相性・原因統計ツール</title>
+  <style>
+    :root {
+      --bg: #C0E4F2;
+      --card: #ffffff;
+      --card-sub: #eef7fb;
+      --hover: #dbeef7;
+      --text: #0f172a;
+      --muted: #475569;
+      --yellow: #facc15;
+      --cyan: #0284c7;
+      --pink: #e11d48;
+      --purple: #9333ea;
+      --orange: #ea580c;
+      --green: #16a34a;
+      --indigo: #4f46e5;
+      --border: #94c8dc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background-color: #C0E4F2;
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+    h1 {
+      font-size: 1.28rem;
+      margin: 0;
+      color: #0c4a6e;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+    .title-icon {
+      width: 36px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .title-icon svg, .title-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* キル・デス専用インラインアイコン */
+    .kd-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+    .kd-icon svg, .kd-icon img {
+      height: 1.35em;
+      width: auto;
+      max-width: 2.3em;
+      object-fit: contain;
+      display: block;
+    }
+    .kd-icon.lg svg, .kd-icon.lg img {
+      height: 1.5em;
+      max-width: 2.6em;
+    }
+
+    h2 {
+      font-size: 1rem;
+      margin: 0 0 10px 0;
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sub-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+    .card.mode-death { border: 2px solid rgba(225, 29, 72, 0.55); }
+    .card.mode-kill { border: 2px solid rgba(22, 163, 74, 0.55); }
+
+    /* キル / デス 大モード切替 */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .mode-btn {
+      padding: 12px 10px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--card-sub);
+      color: var(--muted);
+      font-size: 0.98rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mode-btn.active-death {
+      border-color: var(--pink);
+      background: #ffe4e6;
+      color: #881337;
+    }
+    .mode-btn.active-kill {
+      border-color: var(--green);
+      background: #dcfce7;
+      color: #14532d;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .tab-btn {
+      background: var(--card-sub);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: 0.12s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .tab-btn:hover { background: var(--hover); }
+    .tab-btn.active {
+      background: var(--yellow);
+      color: #111827;
+      font-weight: bold;
+      border-color: #eab308;
+    }
+    .tab-btn.active-cyan {
+      background: var(--cyan);
+      color: #fff;
+      font-weight: bold;
+      border-color: var(--cyan);
+    }
+    .tab-btn.active-pink {
+      background: var(--pink);
+      color: #fff;
+      font-weight: bold;
+      border-color: var(--pink);
+    }
+    .tab-btn.active-green {
+      background: var(--green);
+      color: #fff;
+      font-weight: bold;
+      border-color: var(--green);
+    }
+    .tab-btn.active-orange {
+      background: var(--orange);
+      color: #fff;
+      font-weight: bold;
+      border-color: var(--orange);
+    }
+    .tab-btn.active-purple {
+      background: var(--purple);
+      color: #fff;
+      font-weight: bold;
+      border-color: var(--purple);
+    }
+
+    /* ミニアイコン & カスタム画像（ブキ/SPは余白 #373737） */
+    .tab-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .tab-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+    .tab-icon img {
+      width: 18px;
+      height: 18px;
+      display: block;
+      object-fit: contain;
+      border-radius: 4px;
+    }
+    .tab-icon.dark-thumb img {
+      background-color: #373737;
+      padding: 1px;
+    }
+    .w-icon-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: #373737;
+      border: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 3px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.16);
+      overflow: hidden;
+      padding: 4px;
+    }
+    .w-icon-badge svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+    }
+    .w-icon-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .stage-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .stage-row select { min-width: 210px; }
+
+    /* 期間フィルタボックス */
+    .period-box {
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .period-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .range-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+      margin-left: 4px;
+    }
+
+    /* 攻撃大分類タブ */
+    .cat-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .cat-tabs-5 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .cat-btn {
+      background: var(--card-sub);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 6px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.12s;
+    }
+    .cat-btn.active-main { border-color: var(--cyan); background: #e0f2fe; color: #075985; }
+    .cat-btn.active-sub { border-color: var(--orange); background: #ffedd5; color: #9a3412; }
+    .cat-btn.active-sp { border-color: var(--pink); background: #ffe4e6; color: #9f1239; }
+    .cat-btn.active-other { border-color: var(--purple); background: #f3e8ff; color: #6b21a8; }
+    .cat-btn.active-kill-green { border-color: var(--green); background: #dcfce7; color: #166534; }
+    .cat-btn.active-kill-lob { border-color: var(--indigo); background: #e0e7ff; color: #3730a3; }
+
+    /* アイテムグリッド */
+    .item-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
+      gap: 8px;
+    }
+    .item-btn {
+      background: var(--card-sub);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.08s, background 0.12s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+    .item-btn:hover { background: var(--hover); }
+    .item-btn:active { transform: scale(0.96); }
+    .item-btn.selected-other {
+      border: 2px solid var(--purple);
+      background: #f3e8ff;
+      color: #6b21a8;
+    }
+    .item-btn .mini {
+      font-size: 0.71rem;
+      color: var(--muted);
+      font-weight: normal;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    input[type="text"], input[type="date"], select {
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fcff;
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+    input[type="text"] { flex: 1; min-width: 180px; }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+    }
+    .btn {
+      background: #e2e8f0;
+      color: var(--text);
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn:hover { opacity: 0.88; }
+    .btn-sm { padding: 5px 9px; font-size: 0.78rem; }
+    .btn-primary { background: #0284c7; color: #fff; }
+    .btn-warn { background: #d97706; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+
+    .toast {
+      font-size: 0.86rem;
+      color: #0369a1;
+      font-weight: 700;
+      min-height: 1.2em;
+    }
+
+    /* サマリーKPI */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .kpi-box {
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+    .kpi-title {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .kpi-val { font-size: 1.12rem; font-weight: bold; margin-top: 2px; }
+
+    /* 比率バー */
+    .ratio-bar {
+      height: 16px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: #e2e8f0;
+      margin: 6px 0;
+    }
+    .ratio-seg { height: 100%; transition: width 0.3s; }
+    .seg-main { background: #0ea5e9; }
+    .seg-sub { background: #f97316; }
+    .seg-sp { background: #f43f5e; }
+    .seg-other { background: #a855f7; }
+    .ratio-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    /* 統計リスト＆相性バー */
+    .stat-list {
+      display: grid;
+      gap: 9px;
+    }
+    .stat-item { display: grid; gap: 4px; }
+    .stat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .stat-right-kd {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .bar-bg {
+      width: 100%;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0ea5e9, #f43f5e);
+      border-radius: 999px;
+      transition: width 0.25s;
+    }
+    .bar-fill-green {
+      height: 100%;
+      background: linear-gradient(90deg, #22c55e, #0ea5e9);
+      border-radius: 999px;
+    }
+    .bar-fill-purple {
+      height: 100%;
+      background: linear-gradient(90deg, #9333ea, #6366f1);
+      border-radius: 999px;
+    }
+
+    .matchup-bar-bg {
+      width: 100%;
+      height: 13px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+    .m-kill { background: #22c55e; height: 100%; }
+    .m-death { background: #f43f5e; height: 100%; }
+
+    .badge-adv {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: bold;
+    }
+    .adv-win { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .adv-lose { background: #ffe4e6; color: #9f1239; border: 1px solid #fda4af; }
+    .adv-even { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+    .recent-logs {
+      font-size: 0.8rem;
+      color: var(--muted);
+      max-height: 200px;
+      overflow-y: auto;
+      display: grid;
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .log-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-sub);
+      padding: 5px 8px;
+      border-radius: 6px;
+      border-left: 4px solid transparent;
+    }
+    .log-row.is-kill { border-left-color: #22c55e; }
+    .log-row.is-death { border-left-color: #f43f5e; }
+    .log-text {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .log-del {
+      background: none;
+      border: none;
+      color: var(--pink);
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: bold;
+      padding: 0 4px;
+    }
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tag {
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tag img.tag-thumb {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+      border-radius: 4px;
+      background-color: #373737;
+      padding: 2px;
+    }
+    .tag img.tag-thumb.no-dark {
+      background-color: transparent;
+      padding: 0;
+    }
+    .tag button {
+      background: none;
+      border: none;
+      color: var(--pink);
+      cursor: pointer;
+      font-weight: bold;
+      padding: 0 2px;
+    }
+    .icon-box {
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .icon-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+      margin-bottom: 8px;
+    }
+    .divider {
+      border: 0;
+      border-top: 1px dashed var(--border);
+      margin: 12px 0;
+    }
+    @media (max-width: 560px) {
+      .cat-tabs, .cat-tabs-5 { grid-template-columns: repeat(2, 1fr); }
+      .item-grid { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>
+      <span class="title-icon" id="titleIconWrap"></span>
+      <span>スプラ3 バレルスピナー キル/デス相性・原因統計ツール</span>
+    </h1>
+
+    <!-- 1. 記録セクション -->
+    <div class="card" id="recordCard">
+      <div class="mode-switch">
+        <button class="mode-btn" id="modeKillBtn"></button>
+        <button class="mode-btn" id="modeDeathBtn"></button>
+      </div>
+
+      <div class="sub-label">バトルモード</div>
+      <div class="tabs" id="recordModeTabs"></div>
+
+      <div class="sub-label">バトルルール</div>
+      <div class="tabs" id="recordRuleTabs"></div>
+
+      <div class="sub-label">ステージ（最近選んだステージは右にボタン表示されます）</div>
+      <div class="stage-row">
+        <select id="recordStageSelect"></select>
+        <div class="tabs" id="quickStageTabs" style="margin-bottom:0;"></div>
+      </div>
+
+      <div id="modeDynamicArea"></div>
+
+      <div class="action-row">
+        <div class="toast" id="toastMsg"></div>
+        <button class="btn btn-warn" id="undoBtn">↩ 直前の1件を取り消す</button>
+      </div>
+    </div>
+
+    <!-- 2. 統計セクション -->
+    <div class="card">
+      <h2>
+        <span>2. 統計ダッシュボード</span>
+        <span id="summaryTotal" style="font-size:0.84rem; color:var(--muted); font-weight:normal;"></span>
+      </h2>
+
+      <!-- 期間絞り込み -->
+      <div class="period-box">
+        <div class="sub-label">期間絞り込み（全期間 / 日 / 週 / 月 / シーズン）</div>
+        <div class="tabs" id="periodTypeTabs"></div>
+        <div class="period-controls" id="periodControls"></div>
+      </div>
+
+      <div class="sub-label">モード絞り込み</div>
+      <div class="tabs" id="filterModeTabs"></div>
+
+      <div class="sub-label">ルール絞り込み</div>
+      <div class="tabs" id="filterRuleTabs"></div>
+
+      <div class="sub-label">ステージ絞り込み</div>
+      <div class="stage-row">
+        <select id="filterStageSelect"></select>
+        <button class="btn" id="resetFilterStageBtn">全ステージに戻す</button>
+      </div>
+
+      <!-- KPI サマリー -->
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <!-- キル内訳バー & デス内訳バー -->
+      <div class="sub-label" id="killRatioTitle"></div>
+      <div class="ratio-bar" id="killRatioBar"></div>
+      <div class="ratio-legend" id="killRatioLegend"></div>
+
+      <div class="sub-label" id="deathRatioTitle"></div>
+      <div class="ratio-bar" id="deathRatioBar"></div>
+      <div class="ratio-legend" id="deathRatioLegend"></div>
+
+      <div class="sub-label">詳細分析ビュー</div>
+      <div class="tabs" id="statViewTabs"></div>
+
+      <div class="tabs" id="matchupSortTabs" style="display:none;"></div>
+
+      <div class="stat-list" id="statList"></div>
+
+      <div class="action-row">
+        <div style="font-size:0.84rem; color:var(--muted);">記録履歴（最新25件）</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="exportCsvBtn">📥 CSVダウンロード（全件）</button>
+          <button class="btn btn-danger" id="clearLogsBtn">🗑 全ログ削除</button>
+        </div>
+      </div>
+      <div class="recent-logs" id="recentLogs"></div>
+    </div>
+
+    <!-- 3. カスタマイズセクション -->
+    <div class="card">
+      <h2>3. アイコン画像・ブキ・状況原因のカスタマイズ</h2>
+
+      <!-- 方法C：アイコン画像設定 -->
+      <div class="icon-box">
+        <div class="sub-label">🖼️ タイトル・キル/デス・モード/ルール・ブキ・サブ・SP アイコン画像設定（端末内画像を自動軽量化して保存）</div>
+        <div class="search-row">
+          <select id="iconTargetSelect" style="min-width:220px;"></select>
+          <label class="btn btn-primary" style="cursor:pointer;">
+            📷 画像を選んで設定
+            <input type="file" id="iconSingleInput" accept="image/*" style="display:none;" />
+          </label>
+          <label class="btn" style="cursor:pointer;">
+            📁 ファイル名で一括登録（複数可）
+            <input type="file" id="iconBatchInput" accept="image/*" multiple style="display:none;" />
+          </label>
+          <button class="btn btn-danger btn-sm" id="clearAllIconsBtn">登録画像をすべて消す</button>
+        </div>
+        <div class="icon-hint" id="iconStatusHint"></div>
+        <div class="tag-list" id="iconManageTags"></div>
+      </div>
+
+      <div class="sub-label">マイナーチェンジや未登録ブキを候補に追加（キル・デス共通）</div>
+      <div class="search-row">
+        <select id="customWeaponClass"></select>
+        <input type="text" id="customWeaponName" placeholder="ブキ名（例：スプラシューター煌、ホットブラスター艶 等）" />
+        <button class="btn btn-primary" id="addCustomWeaponBtn">ブキを追加</button>
+      </div>
+      <div class="tag-list" id="customWeaponTags" style="margin-bottom:14px;"></div>
+
+      <hr class="divider" />
+
+      <div class="sub-label">デス時の立ち回り・状況原因タグの追加・削除</div>
+      <div class="search-row">
+        <input type="text" id="newSituationInput" placeholder="新しい状況原因（例：クリアリング不足、高台から見落とされた 等）" />
+        <button class="btn btn-primary" id="addSituationBtn">タグを追加</button>
+        <button class="btn" id="resetSituationBtn">初期状態に戻す</button>
+      </div>
+      <div class="tag-list" id="situationManageTags"></div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_TITLE_IKA_SVG = `
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="ikaOrangeGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ff6a00"/>
+            <stop offset="100%" stop-color="#e03a00"/>
+          </linearGradient>
+        </defs>
+        <path
+          d="M50 7
+             C63 7 87 36 90 50
+             C92 59 85 62 72 60
+             C76 68 77 77 73 85
+             C70 90 65 89 63 83
+             C61 94 55 95 50 86
+             C45 95 39 94 37 83
+             C35 89 30 90 27 85
+             C23 77 24 68 28 60
+             C15 62 8 59 10 50
+             C13 36 37 7 50 7 Z"
+          fill="url(#ikaOrangeGrad)"
+          stroke="#000000"
+          stroke-width="6.5"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <ellipse cx="40" cy="49" rx="11.5" ry="13" fill="#000000" stroke="#000000" stroke-width="5.5"/>
+        <ellipse cx="60" cy="49" rx="11.5" ry="13" fill="#000000" stroke="#000000" stroke-width="5.5"/>
+        <ellipse cx="40" cy="49" rx="11.5" ry="13" fill="#ffffff"/>
+        <ellipse cx="60" cy="49" rx="11.5" ry="13" fill="#ffffff"/>
+        <circle cx="42.5" cy="48.5" r="5.6" fill="#000000"/>
+        <circle cx="57.5" cy="48.5" r="5.6" fill="#000000"/>
+      </svg>
+    `;
+
+    const DEFAULT_KILL_SVG = `
+      <svg viewBox="0 0 44 26" xmlns="http://www.w3.org/2000/svg">
+        <path d="M22 14 C23 11 26 9 27 5 C28 3 30 4 29 7 C28 9 29 10 32 7 C34 5 36 7 34 9 C32 11 33 12 37 11 C40 10 41 13 38 14 C35 15 35 16 38 18 C40 19 38 22 35 20 C32 18 30 19 31 22 C31 24 28 24 27 21 C26 18 24 18 22 16 Z"
+              fill="#ffffff" stroke="#14532d" stroke-width="1.6" stroke-linejoin="round"/>
+        <g transform="translate(11, 13) rotate(-32)">
+          <path d="M0 -10 C4 -10 9 -2 10 2 C10.5 4 8 5 6 4.5 C7 7 7 10 5 11 C3.5 11 2.5 9.5 2 8.5 C1.5 11 -1.5 11 -2 8.5 C-2.5 9.5 -3.5 11 -5 11 C-7 10 -7 7 -6 4.5 C-8 5 -10.5 4 -10 2 C-9 -2 -4 -10 0 -10 Z"
+                fill="#ffffff" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round"/>
+          <ellipse cx="-2.6" cy="-0.5" rx="3" ry="3.4" fill="#0f172a" stroke="#0f172a" stroke-width="1.5"/>
+          <ellipse cx="2.6" cy="-0.5" rx="3" ry="3.4" fill="#0f172a" stroke="#0f172a" stroke-width="1.5"/>
+          <ellipse cx="-2.6" cy="-0.5" rx="2.7" ry="3.1" fill="#ffffff"/>
+          <ellipse cx="2.6" cy="-0.5" rx="2.7" ry="3.1" fill="#ffffff"/>
+          <circle cx="-1.9" cy="-0.6" r="1.45" fill="#0f172a"/>
+          <circle cx="1.9" cy="-0.6" r="1.45" fill="#0f172a"/>
+        </g>
+      </svg>
+    `;
+
+    const DEFAULT_DEATH_SVG = `
+      <svg viewBox="0 0 44 26" xmlns="http://www.w3.org/2000/svg">
+        <path d="M21 13 C19 10 17 8 18 4 C18 2 15 3 15 6 C14 8 12 8 10 5 C8 3 6 5 8 8 C10 10 9 11 5 11 C2 11 2 14 5 15 C8 15 9 17 6 19 C4 21 6 23 9 20 C12 18 14 19 14 22 C14 24 17 24 17 21 C18 18 20 17 21 15 Z"
+              fill="#ffffff" stroke="#881337" stroke-width="1.6" stroke-linejoin="round"/>
+        <g transform="translate(32, 13)">
+          <g transform="rotate(65)">
+            <path d="M0 -9 C4 -9 8 -3 9 2 C9.5 4 7 5 5.5 4.5 C6.5 7 6.5 10 4.5 11 C3 11 2.2 9.2 1.8 8 C1.2 10.5 -1.2 10.5 -1.8 8 C-2.2 9.2 -3 11 -4.5 11 C-6.5 10 -6.5 7 -5.5 4.5 C-7 5 -9.5 4 -9 2 C-8 -3 -4 -9 0 -9 Z"
+                  fill="#ffffff" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round"/>
+          </g>
+          <path d="M-4.3 -4.3 L4.3 4.3 M4.3 -4.3 L-4.3 4.3"
+                stroke="#0f172a" stroke-width="3.2" stroke-linecap="round"/>
+        </g>
+      </svg>
+    `;
+
+    const SVG_REGULAR_IKA = `
+      <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+        <g transform="translate(17,15) rotate(45)">
+          <path d="M0 -12 L7 -2 L3 -2 L3 9 L1 9 L1 1 L-1 1 L-1 9 L-3 9 L-3 -2 L-7 -2 Z"
+                fill="#d9f91c" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+        </g>
+        <g transform="translate(14,15) rotate(-45)">
+          <path d="M0 -12 L7 -2 L3 -2 L3 9 L1 9 L1 1 L-1 1 L-1 9 L-3 9 L-3 -2 L-7 -2 Z"
+                fill="#ffffff" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+        </g>
+      </svg>
+    `;
+
+    const SVG_BANKARA = `
+      <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+        <path d="M16 3 C18 7 20 5 21 9 C24 8 23 12 27 12 C30 13 29 20 26 20 C27 23 26 26 23 24 C21 27 18 26 16 29 C14 26 11 27 9 24 C6 26 5 23 6 20 C3 20 2 13 5 12 C9 12 8 8 11 9 C12 5 14 7 16 3 Z"
+              fill="#f94d0c" stroke="#000" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M9 10 L16 8 L23 10 L23 19 L16 24 L9 19 Z" fill="#ffffff"/>
+        <path d="M16 9 v11 M12 12 h8 M11 20 c2-4 8-4 10 0" stroke="#171485" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      </svg>
+    `;
+
+    const SVG_XMATCH = `
+      <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+        <path d="M16 3 C18 7 20 5 21 9 C24 8 23 12 27 12 C30 13 29 20 26 20 C27 23 26 26 23 24 C21 27 18 26 16 29 C14 26 11 27 9 24 C6 26 5 23 6 20 C3 20 2 13 5 12 C9 12 8 8 11 9 C12 5 14 7 16 3 Z"
+              fill="#00d9a3" stroke="#000" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M9 10 L16 8 L23 10 L23 19 L16 24 L9 19 Z" fill="#ffffff"/>
+        <path d="M12 12 L20 21 M20 12 L12 21" stroke="#171485" stroke-width="3.2" stroke-linecap="round"/>
+      </svg>
+    `;
+
+    const SVG_FEST = `
+      <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="16" cy="16" r="14" fill="#000000"/>
+        <path d="M16 4 A12 12 0 0 1 26.4 10" stroke="#f59e0b" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+        <path d="M26.4 22 A12 12 0 0 1 16 28" stroke="#22f57c" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+        <path d="M5.6 22 A12 12 0 0 1 5.6 10" stroke="#a855f7" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+        <path d="M16 9 a5 5 0 0 1 4 8" stroke="#f59e0b" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        <path d="M20 19 a5 5 0 0 1 -8 0" stroke="#22f57c" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        <path d="M12 17 a5 5 0 0 1 4 -8" stroke="#a855f7" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      </svg>
+    `;
+
+    const SVG_ZONES = `
+      <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="16,20 29,25 16,30 3,25" fill="none" stroke="#5eead4" stroke-width="2.4" stroke-linejoin="round"/>
+        <polygon points="16,14 29,19 16,24 3,19" fill="none" stroke="#2dd4bf" stroke-width="2.4" stroke-linejoin="round"/>
+        <polygon points="16,8 29,13 16,18 3,13" fill="none" stroke="#0d9488" stroke-width="2.4" stroke-linejoin="round"/>
+        <polygon points="16,2 29,7 16,12 3,7" fill="none" stroke="#0f766e" stroke-width="2.4" stroke-linejoin="round"/>
+      </svg>
+    `;
+
+    const SVG_TOWER = `
+      <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="6,17 16,22 16,30 6,25" fill="#292524" stroke="#4f46e5" stroke-width="1.2"/>
+        <polygon points="26,17 16,22 16,30 26,25" fill="#1c1917" stroke="#4f46e5" stroke-width="1.2"/>
+        <polygon points="16,11 29,16 16,21 3,16" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/>
+        <polygon points="11,9 16,11 16,17 11,15" fill="#4f46e5"/>
+        <polygon points="21,9 16,11 16,17 21,15" fill="#3730a3"/>
+        <polygon points="16,2 21,5 21,10 16,12 11,10 11,5" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>
+        <polygon points="16,4 19,6 16,9" fill="#4f46e5"/>
+      </svg>
+    `;
+
+    const SVG_RAINMAKER = `
+      <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+        <path d="M14 9 C14 4 21 1 27 3 C25 6 24 8 23 11 C27 12 30 14 29 17 L23 19 C22 25 16 28 9 27 C7 27 6 25 7 23 L13 23 L13 18 L5 18 C2 18 2 13 5 12 L9 10 L11 8 Z"
+              fill="#fde047" stroke="#eab308" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M4 16 L13 16 L13 25 L8 25" fill="none" stroke="#f59e0b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="9" cy="13" r="2.2" fill="#ffffff"/>
+        <circle cx="9.2" cy="13" r="1.2" fill="#92400e"/>
+        <path d="M7 10 L11 8" stroke="#d97706" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    `;
+
+    const SVG_CLAMS = `
+      <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <clipPath id="clamClip">
+            <ellipse cx="16" cy="16" rx="13.5" ry="11"/>
+          </clipPath>
+        </defs>
+        <ellipse cx="16" cy="16" rx="13.5" ry="11" fill="#fde047"/>
+        <g clip-path="url(#clamClip)">
+          <path d="M0 14 L18 32 L12 32 L0 20 Z" fill="#a16207"/>
+          <path d="M4 4 L30 30 L24 32 L0 8 Z" fill="#a16207"/>
+          <path d="M14 2 L32 20 L32 26 L8 2 Z" fill="#a16207"/>
+          <path d="M24 2 L32 10 L32 14 L20 2 Z" fill="#a16207"/>
+        </g>
+        <ellipse cx="16" cy="16" rx="13.5" ry="11" fill="none" stroke="#854d0e" stroke-width="1.2"/>
+      </svg>
+    `;
+
+    const SVG_TRICOLOR = `
+      <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+        <path d="M6 12 C4 8 9 4 12 8 C15 6 16 12 13 15 C16 17 13 24 9 22 C6 24 4 18 6 15 Z"
+              fill="#22f57c" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M15 8 C17 4 25 3 26 8 C28 11 23 15 19 14 C16 15 13 12 15 8 Z"
+              fill="#a855f7" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M13 15 C16 11 23 14 24 19 C27 21 23 28 18 26 C14 28 11 22 13 18 Z"
+              fill="#f59e0b" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+        <circle cx="12" cy="5" r="2" fill="#22f57c" stroke="#000" stroke-width="1.2"/>
+        <circle cx="26" cy="15" r="1.8" fill="#a855f7" stroke="#000" stroke-width="1.2"/>
+        <circle cx="7" cy="26" r="2" fill="#22f57c" stroke="#000" stroke-width="1.2"/>
+        <circle cx="25" cy="27" r="1.8" fill="#f59e0b" stroke="#000" stroke-width="1.2"/>
+      </svg>
+    `;
+
+    const MODE_ICONS = {
+      "レギュラー": SVG_REGULAR_IKA,
+      "チャレンジ": SVG_BANKARA,
+      "オープン": SVG_BANKARA,
+      "Xマッチ": SVG_XMATCH,
+      "フェス（チャレンジ）": SVG_FEST,
+      "フェス（オープン）": SVG_FEST
+    };
+
+    const RULE_ICONS = {
+      "ガチエリア": SVG_ZONES,
+      "ガチヤグラ": SVG_TOWER,
+      "ガチホコ": SVG_RAINMAKER,
+      "ガチアサリ": SVG_CLAMS,
+      "ナワバリバトル": SVG_REGULAR_IKA,
+      "トリカラ": SVG_TRICOLOR
+    };
+
+    const MODES = [
+      "レギュラー", "チャレンジ", "オープン", "Xマッチ",
+      "フェス（チャレンジ）", "フェス（オープン）"
+    ];
+
+    const RULES = [
+      "ガチエリア", "ガチヤグラ", "ガチホコ", "ガチアサリ",
+      "ナワバリバトル", "トリカラ"
+    ];
+
+    const STAGES = [
+      "ユノハナ大渓谷", "ゴンズイ地区", "ヤガラ市場", "マテガイ放水路", "ナメロウ金属",
+      "マサバ海峡大橋", "キンメダイ美術館", "マヒマヒリゾート＆スパ", "海女美術大学",
+      "チョウザメ造船", "ザトウマーケット", "スメーシーワールド", "クサヤ温泉",
+      "ヒラメが丘団地", "ナンプラー遺跡", "マンタマリア号", "タラポートショッピングパーク",
+      "コンブトラック", "タカアシ経済特区", "オヒョウ海運", "バイガイ亭",
+      "ネギトロ炭鉱", "カジキ空港", "リュウグウターミナル", "デカライン高架下"
+    ];
+
+    const WEAPON_CLASS_ICONS = {
+      "シューター": {
+        color: "#0284c7",
+        darkBgColor: "#38bdf8",
+        svg: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9h13l2-2h3v4h-2v2h-5l-1.5 6H9l1.2-6H5l-2 2V9z"/><circle cx="9" cy="6" r="2.2"/></svg>`
+      },
+      "ブラスター": {
+        color: "#ea580c",
+        darkBgColor: "#fb923c",
+        svg: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 10h11l4-3h4v8h-4l-4-3H9l-1.5 6H4.5L6 13H2v-3z"/><rect x="7" y="6" width="5" height="2.8" rx="1"/></svg>`
+      },
+      "ローラー": {
+        color: "#9333ea",
+        darkBgColor: "#c084fc",
+        svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="5" rx="2" fill="currentColor"/><path d="M12 9v3l-6 8"/></svg>`
+      },
+      "フデ": {
+        color: "#db2777",
+        darkBgColor: "#f472b6",
+        svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M4 20L15 9"/><path d="M13.5 8.5c2-3 6-4.5 7.5-4.5 0 1.5-1.5 5.5-4.5 7.5l-3-3z" fill="currentColor" stroke="none"/></svg>`
+      },
+      "チャージャー": {
+        color: "#0d9488",
+        darkBgColor: "#2dd4bf",
+        svg: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 11h20v2.5H11l-1.5 5.5H6.5L8 13.5H2V11z"/><rect x="6" y="7.2" width="8" height="2.2" rx="1"/><rect x="17" y="9.2" width="4" height="1.4"/></svg>`
+      },
+      "スロッシャー": {
+        color: "#2563eb",
+        darkBgColor: "#60a5fa",
+        svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9c0-3 2.2-5 5-5s5 2 5 5"/><path d="M5 9h14l-2 11H7L5 9z" fill="currentColor"/></svg>`
+      },
+      "スピナー": {
+        color: "#16a34a",
+        darkBgColor: "#4ade80",
+        svg: `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="8.5" width="7" height="7" rx="2"/><rect x="9" y="7.5" width="13" height="2" rx="1"/><rect x="9" y="11" width="13" height="2" rx="1"/><rect x="9" y="14.5" width="13" height="2" rx="1"/><rect x="19" y="7" width="2" height="10" rx="0.5"/><path d="M5 15.5l-1 5h3l1-5z"/></svg>`
+      },
+      "マニューバー": {
+        color: "#ca8a04",
+        darkBgColor: "#facc15",
+        svg: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 5.5h9v3H6l-1 4H2.5L3.5 8.5H2v-3z"/><path d="M13 11.5h9v3h-5l-1 4h-2.5l1-4H13v-3z"/></svg>`
+      },
+      "シェルター": {
+        color: "#4f46e5",
+        darkBgColor: "#818cf8",
+        svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13a9 9 0 0 1 18 0z" fill="currentColor"/><path d="M12 13v6a2 2 0 0 0 4 0"/></svg>`
+      },
+      "ストリンガー": {
+        color: "#059669",
+        darkBgColor: "#34d399",
+        svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3c4 4 4 14 0 18"/><line x1="14" y1="3" x2="14" y2="21" stroke-width="1.3"/><line x1="4" y1="12" x2="20" y2="12"/><polyline points="17 9 20 12 17 15"/></svg>`
+      },
+      "ワイパー": {
+        color: "#dc2626",
+        darkBgColor: "#f87171",
+        svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-4"/><path d="M6.5 14.5l3 3"/><path d="M8 16L20 4c0 3-1 6-4 9l-5 5-3-2z" fill="currentColor" stroke="none"/></svg>`
+      }
+    };
+
+    const SUB_ICONS = {
+      "スプラッシュボム": `<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12,3 21,19 3,19"/></svg>`,
+      "キューバンボム": `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="7" width="12" height="10" rx="4"/><rect x="4" y="17" width="16" height="3" rx="1.5"/></svg>`,
+      "クイックボム": `<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="13" r="6.5"/><path d="M12 4l2 3h-4z"/></svg>`,
+      "カーリングボム": `<svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="15" rx="9" ry="4.5"/><rect x="9" y="8" width="6" height="4" rx="1.5"/></svg>`,
+      "ロボットボム": `<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="11" r="6"/><path d="M8 17l-2 3M16 17l2 3M12 17v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+      "タンサンボム": `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="8" y="6" width="8" height="14" rx="2"/><rect x="10" y="3" width="4" height="3" rx="1"/></svg>`,
+      "トーピード": `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l6 7-2 9H8l-2-9 6-7z"/></svg>`,
+      "トラップ": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7" fill="currentColor" fill-opacity="0.25"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>`,
+      "スプリンクラー": `<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="3.5"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+      "ポイズンミスト": `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 16a4 4 0 0 1 0-8 5 5 0 0 1 9.5-1A4 4 0 0 1 17 16H7z"/></svg>`,
+      "ポイントセンサー": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>`,
+      "ラインマーカー": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="20" x2="18" y2="6"/><circle cx="18" cy="6" r="2.5" fill="currentColor"/></svg>`,
+      "スプラッシュシールド": `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 5h16v8c0 4.5-8 8-8 8s-8-3.5-8-8V5z"/></svg>`
+    };
+
+    const SPECIAL_DEFAULT_ICON = `<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="13,2 4,14 11,14 10,22 20,10 13,10"/></svg>`;
+    const INDIRECT_EXTRA_ICONS = {
+      "グレートバリア": {
+        color: "#0284c7",
+        key: "sp:グレートバリア",
+        svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18a9 9 0 0 1 18 0z" fill="currentColor" fill-opacity="0.22"/><line x1="12" y1="9" x2="12" y2="18" stroke-width="2.2"/><circle cx="12" cy="9" r="1.8" fill="currentColor"/></svg>`
+      },
+      "エナジースタンド": {
+        color: "#e11d48",
+        key: "sp:エナジースタンド",
+        svg: `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="12" height="16" rx="2"/><rect x="8.5" y="7" width="7" height="4" rx="1" fill="#373737"/><rect x="8.5" y="13" width="7" height="4" rx="1" fill="#373737"/></svg>`
+      }
+    };
+
+    const OTHER_ICONS = {
+      "落下・水没": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0l-4-4m4 4l4-4"/><path d="M4 19c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 4 0"/></svg>`,
+      "ガチホコショット": `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 10l9-5 9 5-4 8H7l-4-8z"/><circle cx="12" cy="12" r="2.5" fill="#373737"/></svg>`,
+      "ガチホコバリアの爆発": `<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 15,8 22,8 17,13 19,20 12,16 5,20 7,13 2,8 9,8"/></svg>`,
+      "ハナビダマ": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></svg>`
+    };
+
+    const BASE_WEAPONS = {
+      "シューター": [
+        "わかばシューター", "スプラシューター", "ボールドマーカー",
+        "シャープマーカー", "プロモデラー", "N-ZAP", ".52ガロン", ".96ガロン",
+        "プライムシューター", "ジェットスイーパー", "スペースシューター",
+        "L3リールガン", "H3リールガン", "ボトルガイザー"
+      ],
+      "ブラスター": [
+        "ノヴァブラスター", "ホットブラスター", "ロングブラスター", "クラッシュブラスター",
+        "ラピッドブラスター", "Rブラスターエリート", "S-BLAST92/91"
+      ],
+      "ローラー": [
+        "カーボンローラー", "スプラローラー", "ダイナモローラー",
+        "ヴァリアブルローラー", "ワイドローラー"
+      ],
+      "フデ": ["パブロ", "ホクサイ", "フィンセント"],
+      "チャージャー": [
+        "スクイックリン", "スプラチャージャー", "スプラスコープ",
+        "リッター4K", "4Kスコープ", "14式竹筒銃", "ソイチューバー", "R-PEN"
+      ],
+      "スロッシャー": [
+        "バケットスロッシャー", "ヒッセン", "スクリュースロッシャー",
+        "オーバーフロッシャー", "エクスプロッシャー", "モップリン"
+      ],
+      "スピナー": [
+        "スプラスピナー", "バレルスピナー", "ハイドラント",
+        "クーゲルシュライバー", "ノーチラス", "イグザミナー"
+      ],
+      "マニューバー": [
+        "スパッタリー", "スプラマニューバー", "ケルビン525",
+        "デュアルスイーパー", "クアッドホッパー", "ガエンFF"
+      ],
+      "シェルター": [
+        "パラシェルター", "キャンピングシェルター", "スパイガジェット", "24式張替傘"
+      ],
+      "ストリンガー": ["トライストリンガー", "LACT-450", "フルイドV"],
+      "ワイパー": ["ドライブワイパー", "ジムワイパー", "デンタルワイパー"]
+    };
+
+    const SUB_WEAPONS = [
+      "スプラッシュボム", "キューバンボム", "クイックボム", "カーリングボム",
+      "ロボットボム", "タンサンボム", "トーピード", "トラップ",
+      "スプリンクラー", "ラインマーカー", "スプラッシュシールド"
+    ];
+
+    const SPECIAL_WEAPONS = [
+      "ウルトラショット", "カニタンク", "トリプルトルネード", "ジェットパック",
+      "テイオウイカ", "ウルトラチャクチ", "マルチミサイル", "ナイスダマ",
+      "メガホンレーザー5.1ch", "ウルトラハンコ", "サメライド", "キューインキ",
+      "ホップソナー", "アメフラシ", "デコイチラシ", "スミナガシート",
+      "ショクワンダー"
+    ];
+
+    // キルした相手の発動中スペシャル（8種）
+    const ENEMY_ACTIVE_SPECIALS = [
+      "サメライド", "ウルトラハンコ", "ウルトラショット",
+      "カニタンク", "キューインキ", "ウルトラチャクチ",
+      "ジェットパック", "ショクワンダー"
+    ];
+
+    const INDIRECT_FACTORS = [
+      "ポイズンミスト", "ポイントセンサー", "スプラッシュシールド",
+      "グレートバリア", "エナジースタンド"
+    ];
+
+    const OTHER_CAUSES = [
+      "落下・水没", "ガチホコショット", "ガチホコバリアの爆発", "ハナビダマ"
+    ];
+
+    const DEFAULT_SITUATIONS = [
+      "潜伏・不意打ち", "対面負け", "射程・不利対面",
+      "人数不利・無理な突撃", "スパジャン狩り", "ルール関与中の隙"
+    ];
+
+    const STAT_VIEWS = [
+      { id: "matchup", label: "⚔️ ブキ別 有利・不利" },
+      { id: "matchupClass", label: "⚔️ ブキ種別 有利・不利" },
+      { id: "killDetail", kdIcon: "kill", label: "キル詳細（要因・種類）" },
+      { id: "killEnemySp", label: "⚡ キル（相手発動SP別）" },
+      { id: "deathAll", kdIcon: "death", label: "デス全体ランキング" },
+      { id: "deathMain", label: "🔫 デス（メイン別）" },
+      { id: "deathSub", label: "💣 デス（サブ別）" },
+      { id: "deathSp", label: "⚡ デス（SP別）" },
+      { id: "indirect", label: "🧪 間接要因別（キル/デス）" },
+      { id: "modeSummary", label: "🎮 モード別（キルvsデス）" },
+      { id: "stageSummary", label: "🗺️ ステージ別（キルvsデス）" },
+      { id: "situation", label: "📝 デス立ち回り原因別" }
+    ];
+
+    const KEY_LOGS_V4 = "spla_battle_logs_v4";
+    const KEY_LOGS_V3 = "spla_death_logs_v3";
+    const KEY_LOGS_V2 = "spla_death_logs_v2";
+    const KEY_LOGS_V1 = "spla_death_logs_v1";
+    const KEY_CUSTOM_WEAPONS = "spla_custom_weapons_v2";
+    const KEY_SITUATIONS = "spla_situations_v2";
+    const KEY_MODE = "spla_selected_mode_v5";
+    const KEY_RULE = "spla_selected_rule_v2";
+    const KEY_STAGE = "spla_selected_stage_v3";
+    const KEY_RECENT_STAGES = "spla_recent_stages_v3";
+    const KEY_CUSTOM_ICONS = "spla_custom_icons_v1";
+
+    function normalizeLegacyRule(rule) {
+      if (rule === "ガチホコバトル") return "ガチホコ";
+      if (rule === "フェス（トリカラ）") return "トリカラ";
+      if (rule === "フェス（ナワバリ）") return "ナワバリバトル";
+      return rule;
+    }
+
+    function normalizeLegacyAssist(assist, type) {
+      if (type !== "kill") return assist || "";
+      if (assist === "アシストあり") return "アシスト";
+      return assist || "ソロ";
+    }
+
+    let logs = JSON.parse(localStorage.getItem(KEY_LOGS_V4) || "null");
+    if (!logs) {
+      const v3 = JSON.parse(localStorage.getItem(KEY_LOGS_V3) || "null");
+      const v2 = JSON.parse(localStorage.getItem(KEY_LOGS_V2) || "null");
+      const v1 = JSON.parse(localStorage.getItem(KEY_LOGS_V1) || "null");
+      if (v3) {
+        logs = v3.map(o => ({ ...o, type: "death", mode: "", rule: normalizeLegacyRule(o.rule), killFactor: "", assist: "", enemySp: "", indirect: [] }));
+      } else if (v2) {
+        logs = v2.map(o => ({ ...o, type: "death", mode: "", rule: normalizeLegacyRule(o.rule), stage: o.stage || "", killFactor: "", assist: "", enemySp: "", indirect: [] }));
+      } else if (v1) {
+        logs = v1.map(o => ({
+          id: o.id || Date.now() + Math.random(),
+          time: o.time || "",
+          type: "death",
+          mode: "",
+          rule: normalizeLegacyRule(o.rule || RULES[0]),
+          stage: "",
+          category: "その他",
+          subGroup: "旧記録",
+          detail: o.reason || "その他",
+          killFactor: "",
+          assist: "",
+          enemySp: "",
+          situation: o.reason || "",
+          indirect: []
+        }));
+      } else {
+        logs = [];
+      }
+    } else {
+      logs = logs.map(l => ({
+        ...l,
+        mode: l.mode || "",
+        rule: normalizeLegacyRule(l.rule),
+        assist: normalizeLegacyAssist(l.assist, l.type),
+        enemySp: l.enemySp || ""
+      }));
+    }
+
+    let customWeapons = JSON.parse(localStorage.getItem(KEY_CUSTOM_WEAPONS) || "[]");
+    let situations = JSON.parse(localStorage.getItem(KEY_SITUATIONS) || "null") || [...DEFAULT_SITUATIONS];
+    let customIcons = JSON.parse(localStorage.getItem(KEY_CUSTOM_ICONS) || "{}");
+
+    let selectedMode = localStorage.getItem(KEY_MODE) || MODES[0];
+    if (!MODES.includes(selectedMode)) selectedMode = MODES[0];
+
+    let selectedRule = normalizeLegacyRule(localStorage.getItem(KEY_RULE) || RULES[0]);
+    if (!RULES.includes(selectedRule)) selectedRule = RULES[0];
+
+    let selectedStage = localStorage.getItem(KEY_STAGE) || "";
+    let recentStages = JSON.parse(localStorage.getItem(KEY_RECENT_STAGES) || "[]");
+
+    let recordMode = "kill";
+    let selectedWeaponClass = "すべて";
+    let weaponSearchQuery = "";
+
+    let killFactorType = "main";
+    let selectedKillOther = OTHER_CAUSES[0];
+    let killType = "ソロ";
+    let selectedEnemySp = "";
+
+    let selectedSituation = "";
+    let deathCat = "メイン";
+    let selectedIndirect = [];
+
+    let filterMode = "全モード";
+    let filterRule = "全ルール";
+    let filterStage = "全ステージ";
+    let statView = "matchup";
+    let matchupSort = "adv";
+
+    function createKdIconEl(type, isLarge) {
+      const span = document.createElement("span");
+      span.className = "kd-icon" + (isLarge ? " lg" : "");
+      const key = type === "kill" ? "sys:kill" : "sys:death";
+      if (customIcons[key]) {
+        const img = document.createElement("img");
+        img.src = customIcons[key];
+        img.alt = type === "kill" ? "キル" : "デス";
+        span.appendChild(img);
+      } else {
+        span.innerHTML = type === "kill" ? DEFAULT_KILL_SVG : DEFAULT_DEATH_SVG;
+      }
+      return span;
+    }
+
+    function renderTitleIcon() {
+      const wrap = document.getElementById("titleIconWrap");
+      wrap.innerHTML = "";
+      if (customIcons["title:ika"]) {
+        const img = document.createElement("img");
+        img.src = customIcons["title:ika"];
+        img.alt = "イカ";
+        wrap.appendChild(img);
+      } else {
+        wrap.innerHTML = DEFAULT_TITLE_IKA_SVG;
+      }
+    }
+
+    function getIndirectMeta(ind) {
+      if (INDIRECT_EXTRA_ICONS[ind]) return INDIRECT_EXTRA_ICONS[ind];
+      if (ind === "スプラッシュシールド") {
+        return { svg: SUB_ICONS[ind], color: "#ea580c", key: `sub:${ind}` };
+      }
+      return { svg: SUB_ICONS[ind] || "", color: "#9333ea", key: `sub:${ind}` };
+    }
+
+    function createIconBadge(svgStr, color, iconKey) {
+      const badge = document.createElement("span");
+      badge.className = "w-icon-badge";
+      if (iconKey && customIcons[iconKey]) {
+        const img = document.createElement("img");
+        img.src = customIcons[iconKey];
+        img.alt = "";
+        badge.appendChild(img);
+      } else {
+        badge.style.color = color;
+        badge.innerHTML = svgStr;
+      }
+      return badge;
+    }
+
+    function createTabIcon(svgStr, color, iconKey, darkThumb) {
+      const span = document.createElement("span");
+      span.className = "tab-icon" + (darkThumb ? " dark-thumb" : "");
+      if (iconKey && customIcons[iconKey]) {
+        const img = document.createElement("img");
+        img.src = customIcons[iconKey];
+        img.alt = "";
+        span.appendChild(img);
+      } else {
+        if (color) span.style.color = color;
+        span.innerHTML = svgStr;
+      }
+      return span;
+    }
+
+    function resizeImageToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("読み込みに失敗しました"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("画像として読み込めませんでした"));
+          img.onload = () => {
+            const SIZE = 96;
+            const canvas = document.createElement("canvas");
+            canvas.width = SIZE;
+            canvas.height = SIZE;
+            const ctx = canvas.getContext("2d");
+            const scale = Math.min(SIZE / img.width, SIZE / img.height);
+            const dw = img.width * scale;
+            const dh = img.height * scale;
+            const dx = (SIZE - dw) / 2;
+            const dy = (SIZE - dh) / 2;
+            ctx.clearRect(0, 0, SIZE, SIZE);
+            ctx.drawImage(img, dx, dy, dw, dh);
+
+            const webp = canvas.toDataURL("image/webp", 0.85);
+            if (webp.startsWith("data:image/webp")) {
+              resolve(webp);
+            } else {
+              resolve(canvas.toDataURL("image/png"));
+            }
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function getAllIconTargets() {
+      const targets = [
+        { key: "title:ika", group: "タイトル・基本アイコン", label: "[タイトル] 左上のイカ", name: "左上のイカ", noDark: true },
+        { key: "sys:kill", group: "タイトル・基本アイコン", label: "[記録/統計] キルアイコン", name: "キルアイコン", noDark: true },
+        { key: "sys:death", group: "タイトル・基本アイコン", label: "[記録/統計] デスアイコン", name: "デスアイコン", noDark: true }
+      ];
+      MODES.forEach(m => {
+        targets.push({ key: `mode:${m}`, group: "モード・ルール", label: `[モード] ${m}`, name: m, noDark: true });
+      });
+      RULES.forEach(r => {
+        targets.push({ key: `rule:${r}`, group: "モード・ルール", label: `[ルール] ${r}`, name: r, noDark: true });
+      });
+      getAllWeaponsList().forEach(w => {
+        targets.push({ key: `main:${w.name}`, group: "メインブキ", label: `[${w.cls}] ${w.name}`, name: w.name });
+      });
+      SUB_WEAPONS.forEach(s => {
+        const suffix = s === "スプラッシュシールド" ? " (主要因/間接)" : "";
+        targets.push({ key: `sub:${s}`, group: "サブウェポン", label: `[サブ] ${s}${suffix}`, name: s });
+      });
+      ["ポイズンミスト", "ポイントセンサー"].forEach(ind => {
+        targets.push({ key: `sub:${ind}`, group: "間接要因（サブ/SP）", label: `[間接/サブ] ${ind}`, name: ind });
+      });
+      ["グレートバリア", "エナジースタンド"].forEach(ind => {
+        targets.push({ key: `sp:${ind}`, group: "間接要因（サブ/SP）", label: `[間接/SP] ${ind}`, name: ind });
+      });
+      SPECIAL_WEAPONS.forEach(sp => {
+        targets.push({ key: `sp:${sp}`, group: "スペシャルウェポン", label: `[SP] ${sp}`, name: sp });
+      });
+      OTHER_CAUSES.forEach(o => {
+        targets.push({ key: `other:${o}`, group: "その他", label: `[その他] ${o}`, name: o });
+      });
+      return targets;
+    }
+
+    const pad2 = (n) => String(n).padStart(2, "0");
+    const toYMD = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    const toYM = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
+
+    function getWeekStart(d) {
+      const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const day = copy.getDay();
+      const diff = (day === 0 ? -6 : 1 - day);
+      copy.setDate(copy.getDate() + diff);
+      return copy;
+    }
+
+    function formatWeekLabel(mondayYMD) {
+      const [y, m, dd] = mondayYMD.split("-").map(Number);
+      const start = new Date(y, m - 1, dd);
+      const end = new Date(y, m - 1, dd + 6);
+      return `${start.getFullYear()}/${start.getMonth() + 1}/${start.getDate()}(月)〜${end.getMonth() + 1}/${end.getDate()}(日)`;
+    }
+
+    function getSeasonCode(d) {
+      const y = d.getFullYear();
+      const m = d.getMonth() + 1;
+      let sy = y, q = 1;
+      if (m >= 3 && m <= 5) { sy = y; q = 1; }
+      else if (m >= 6 && m <= 8) { sy = y; q = 2; }
+      else if (m >= 9 && m <= 11) { sy = y; q = 3; }
+      else if (m === 12) { sy = y; q = 4; }
+      else { sy = y - 1; q = 4; }
+      return sy * 4 + (q - 1);
+    }
+
+    function formatSeasonLabel(code) {
+      const sy = Math.floor(code / 4);
+      const q = (code % 4) + 1;
+      if (q === 1) return `${sy}春 Fresh Season (${sy}/3〜5)`;
+      if (q === 2) return `${sy}夏 Sizzle Season (${sy}/6〜8)`;
+      if (q === 3) return `${sy}秋 Drizzle Season (${sy}/9〜11)`;
+      return `${sy}冬 Chill Season (${sy}/12〜${sy + 1}/2)`;
+    }
+
+    function parseLogDate(l) {
+      if (typeof l.ts === "number" && !isNaN(l.ts)) return new Date(l.ts);
+      if (l.time) {
+        const parsed = new Date(l.time);
+        if (!isNaN(parsed.getTime())) return parsed;
+        const m = String(l.time).match(/(\d{4})[\/\-年](\d{1,2})[\/\-月](\d{1,2})/);
+        if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      }
+      if (typeof l.id === "number" && l.id > 1600000000000) {
+        return new Date(Math.floor(l.id));
+      }
+      return null;
+    }
+
+    const NOW = new Date();
+    const TODAY_YMD = toYMD(NOW);
+    const THIS_WEEK_YMD = toYMD(getWeekStart(NOW));
+    const THIS_MONTH_YM = toYM(NOW);
+    const THIS_SEASON_CODE = getSeasonCode(NOW);
+
+    let periodType = "all";
+    let periodRangeMode = false;
+
+    let dayStart = TODAY_YMD;
+    let dayEnd = TODAY_YMD;
+    let weekStart = THIS_WEEK_YMD;
+    let weekEnd = THIS_WEEK_YMD;
+    let monthStart = THIS_MONTH_YM;
+    let monthEnd = THIS_MONTH_YM;
+    let seasonStart = THIS_SEASON_CODE;
+    let seasonEnd = THIS_SEASON_CODE;
+
+    function getPeriodSummaryLabel() {
+      if (periodType === "all") return "全期間";
+      if (periodType === "day") {
+        return periodRangeMode ? `${dayStart} 〜 ${dayEnd}` : dayStart;
+      }
+      if (periodType === "week") {
+        return periodRangeMode
+          ? `${formatWeekLabel(weekStart)} 〜 ${formatWeekLabel(weekEnd)}`
+          : formatWeekLabel(weekStart);
+      }
+      if (periodType === "month") {
+        const fmt = (ym) => {
+          const [y, m] = ym.split("-");
+          return `${y}年${Number(m)}月`;
+        };
+        return periodRangeMode ? `${fmt(monthStart)} 〜 ${fmt(monthEnd)}` : fmt(monthStart);
+      }
+      if (periodType === "season") {
+        return periodRangeMode
+          ? `${formatSeasonLabel(seasonStart)} 〜 ${formatSeasonLabel(seasonEnd)}`
+          : formatSeasonLabel(seasonStart);
+      }
+      return "全期間";
+    }
+
+    function matchesPeriod(l) {
+      if (periodType === "all") return true;
+      const d = parseLogDate(l);
+      if (!d) return false;
+
+      if (periodType === "day") {
+        const ymd = toYMD(d);
+        const s = dayStart <= dayEnd ? dayStart : dayEnd;
+        const e = dayStart <= dayEnd ? dayEnd : dayStart;
+        return periodRangeMode ? (ymd >= s && ymd <= e) : (ymd === dayStart);
+      }
+      if (periodType === "week") {
+        const w = toYMD(getWeekStart(d));
+        const s = weekStart <= weekEnd ? weekStart : weekEnd;
+        const e = weekStart <= weekEnd ? weekEnd : weekStart;
+        return periodRangeMode ? (w >= s && w <= e) : (w === weekStart);
+      }
+      if (periodType === "month") {
+        const ym = toYM(d);
+        const s = monthStart <= monthEnd ? monthStart : monthEnd;
+        const e = monthStart <= monthEnd ? monthEnd : monthStart;
+        return periodRangeMode ? (ym >= s && ym <= e) : (ym === monthStart);
+      }
+      if (periodType === "season") {
+        const sc = getSeasonCode(d);
+        const s = Math.min(seasonStart, seasonEnd);
+        const e = Math.max(seasonStart, seasonEnd);
+        return periodRangeMode ? (sc >= s && sc <= e) : (sc === seasonStart);
+      }
+      return true;
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(KEY_LOGS_V4, JSON.stringify(logs));
+        localStorage.setItem(KEY_CUSTOM_WEAPONS, JSON.stringify(customWeapons));
+        localStorage.setItem(KEY_SITUATIONS, JSON.stringify(situations));
+        localStorage.setItem(KEY_MODE, selectedMode);
+        localStorage.setItem(KEY_RULE, selectedRule);
+        localStorage.setItem(KEY_STAGE, selectedStage);
+        localStorage.setItem(KEY_RECENT_STAGES, JSON.stringify(recentStages));
+        localStorage.setItem(KEY_CUSTOM_ICONS, JSON.stringify(customIcons));
+        return true;
+      } catch (e) {
+        alert("ブラウザの保存容量上限に達しました。不要なアイコン画像をいくつか削除してください。");
+        return false;
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toastMsg");
+      el.textContent = msg;
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { el.textContent = ""; }, 3000);
+    }
+
+    function selectStageForRecord(stageName) {
+      selectedStage = stageName;
+      if (stageName) {
+        recentStages = [stageName, ...recentStages.filter(s => s !== stageName)].slice(0, 4);
+      }
+      save();
+      renderRecordStageUI();
+    }
+
+    function getAllWeaponsList() {
+      const list = [];
+      Object.entries(BASE_WEAPONS).forEach(([cls, names]) => {
+        names.forEach(name => list.push({ cls, name }));
+      });
+      customWeapons.forEach(cw => {
+        list.push({ cls: cw.cls, name: cw.name });
+      });
+      return list;
+    }
+
+    function getRecentEncounteredWeapons() {
+      const list = [];
+      const seen = new Set();
+      for (let i = logs.length - 1; i >= 0 && list.length < 10; i--) {
+        const l = logs[i];
+        const isWeapon = (l.type === "kill" && l.subGroup !== "不明" && l.detail !== "不明") || (l.type === "death" && l.category === "メイン");
+        if (isWeapon && !seen.has(l.detail)) {
+          seen.add(l.detail);
+          list.push({ name: l.detail, cls: l.subGroup });
+        }
+      }
+      return list;
+    }
+
+    function recordKill(weaponCls, weaponName) {
+      let category = "メイン";
+      let killFactor = "メイン (直射)";
+      if (killFactorType === "lob") {
+        category = "メイン";
+        killFactor = "メイン (曲射)";
+      } else if (killFactorType === "sub") {
+        category = "サブ";
+        killFactor = "サブ (スプリンクラー)";
+      } else if (killFactorType === "sp") {
+        category = "スペシャル";
+        killFactor = "SP (ホップソナー)";
+      } else if (killFactorType === "other") {
+        category = "その他";
+        killFactor = `その他 (${selectedKillOther})`;
+      }
+
+      const now = new Date();
+      const indList = [...selectedIndirect];
+      const spTxt = selectedEnemySp;
+      logs.push({
+        id: Date.now() + Math.random(),
+        ts: now.getTime(),
+        time: now.toLocaleString("ja-JP"),
+        type: "kill",
+        mode: selectedMode,
+        rule: selectedRule,
+        stage: selectedStage,
+        category,
+        subGroup: weaponCls,
+        detail: weaponName,
+        enemySp: spTxt,
+        killFactor,
+        assist: killType,
+        situation: "",
+        indirect: indList
+      });
+
+      const stgText = selectedStage ? `/${selectedStage}` : "";
+      const spInfo = spTxt ? `[相手SP:${spTxt}] ` : "";
+      const indText = indList.length > 0 ? ` [間接:${indList.join("・")}]` : "";
+      showToast(`キル記録: [${selectedMode}/${selectedRule}${stgText}] ${spInfo}${weaponName} を ${killFactor}（${killType}）で記録！${indText}`);
+
+      killFactorType = "main";
+      killType = "ソロ";
+      selectedEnemySp = "";
+      selectedIndirect = [];
+      save();
+      renderModeDynamicArea();
+      renderStats();
+    }
+
+    function recordDeath(category, subGroup, detail) {
+      const now = new Date();
+      const indList = [...selectedIndirect];
+      logs.push({
+        id: Date.now() + Math.random(),
+        ts: now.getTime(),
+        time: now.toLocaleString("ja-JP"),
+        type: "death",
+        mode: selectedMode,
+        rule: selectedRule,
+        stage: selectedStage,
+        category,
+        subGroup,
+        detail,
+        enemySp: "",
+        killFactor: "",
+        assist: "",
+        situation: selectedSituation,
+        indirect: indList
+      });
+
+      const stgText = selectedStage ? `/${selectedStage}` : "";
+      const sitText = selectedSituation ? `（${selectedSituation}）` : "";
+      const indText = indList.length > 0 ? ` [間接:${indList.join("・")}]` : "";
+      showToast(`デス記録: [${selectedMode}/${selectedRule}${stgText}] ${category}: ${detail}${sitText}${indText}`);
+
+      selectedSituation = "";
+      selectedIndirect = [];
+      save();
+      renderModeDynamicArea();
+      renderStats();
+    }
+
+    function renderIndirectSection(parent) {
+      const label = document.createElement("div");
+      label.className = "sub-label";
+      label.textContent = "🧪 間接要因（任意・複数選択可：下の主要因と合わせて記録されます）";
+      parent.appendChild(label);
+
+      const tabs = document.createElement("div");
+      tabs.className = "tabs";
+      INDIRECT_FACTORS.forEach(ind => {
+        const isSelected = selectedIndirect.includes(ind);
+        const meta = getIndirectMeta(ind);
+        const btn = document.createElement("button");
+        btn.className = "tab-btn" + (isSelected ? " active-purple" : "");
+        btn.appendChild(
+          createTabIcon(
+            meta.svg,
+            isSelected ? "#fff" : meta.color,
+            meta.key,
+            true
+          )
+        );
+        btn.appendChild(document.createTextNode(ind));
+        btn.onclick = () => {
+          if (selectedIndirect.includes(ind)) {
+            selectedIndirect = selectedIndirect.filter(x => x !== ind);
+          } else {
+            selectedIndirect.push(ind);
+          }
+          renderModeDynamicArea();
+        };
+        tabs.appendChild(btn);
+      });
+
+      if (selectedIndirect.length > 0) {
+        const clr = document.createElement("button");
+        clr.className = "tab-btn";
+        clr.textContent = "選択解除";
+        clr.onclick = () => {
+          selectedIndirect = [];
+          renderModeDynamicArea();
+        };
+        tabs.appendChild(clr);
+      }
+
+      parent.appendChild(tabs);
+    }
+
+    function renderModeSwitch() {
+      const card = document.getElementById("recordCard");
+      const kBtn = document.getElementById("modeKillBtn");
+      const dBtn = document.getElementById("modeDeathBtn");
+
+      card.classList.remove("mode-kill", "mode-death");
+      kBtn.classList.remove("active-kill");
+      dBtn.classList.remove("active-death");
+
+      kBtn.innerHTML = "";
+      kBtn.appendChild(createKdIconEl("kill", true));
+      kBtn.appendChild(document.createTextNode("キルを記録（自分の攻撃）"));
+
+      dBtn.innerHTML = "";
+      dBtn.appendChild(createKdIconEl("death", true));
+      dBtn.appendChild(document.createTextNode("デスを記録（やられた原因）"));
+
+      if (recordMode === "kill") {
+        card.classList.add("mode-kill");
+        kBtn.classList.add("active-kill");
+      } else {
+        card.classList.add("mode-death");
+        dBtn.classList.add("active-death");
+      }
+    }
+
+    function renderRecordModeTabs() {
+      const el = document.getElementById("recordModeTabs");
+      el.innerHTML = "";
+      MODES.forEach(mode => {
+        const btn = document.createElement("button");
+        btn.className = "tab-btn" + (selectedMode === mode ? " active-cyan" : "");
+        btn.appendChild(createTabIcon(MODE_ICONS[mode] || "", "", `mode:${mode}`, false));
+        btn.appendChild(document.createTextNode(mode));
+        btn.onclick = () => {
+          selectedMode = mode;
+          save();
+          renderRecordModeTabs();
+        };
+        el.appendChild(btn);
+      });
+    }
+
+    function renderRecordRuleTabs() {
+      const el = document.getElementById("recordRuleTabs");
+      el.innerHTML = "";
+      RULES.forEach(rule => {
+        const btn = document.createElement("button");
+        btn.className = "tab-btn" + (selectedRule === rule ? " active" : "");
+        btn.appendChild(createTabIcon(RULE_ICONS[rule] || "", "", `rule:${rule}`, false));
+        btn.appendChild(document.createTextNode(rule));
+        btn.onclick = () => {
+          selectedRule = rule;
+          save();
+          renderRecordRuleTabs();
+        };
+        el.appendChild(btn);
+      });
+    }
+
+    function renderRecordStageUI() {
+      const sel = document.getElementById("recordStageSelect");
+      sel.innerHTML = "";
+      const noneOpt = document.createElement("option");
+      noneOpt.value = "";
+      noneOpt.textContent = "ステージ未指定";
+      sel.appendChild(noneOpt);
+
+      STAGES.forEach(stg => {
+        const opt = document.createElement("option");
+        opt.value = stg;
+        opt.textContent = stg;
+        sel.appendChild(opt);
+      });
+      sel.value = selectedStage;
+      sel.onchange = (e) => selectStageForRecord(e.target.value);
+
+      const quick = document.getElementById("quickStageTabs");
+      quick.innerHTML = "";
+
+      const noneBtn = document.createElement("button");
+      noneBtn.className = "tab-btn" + (selectedStage === "" ? " active-green" : "");
+      noneBtn.textContent = "未指定";
+      noneBtn.onclick = () => selectStageForRecord("");
+      quick.appendChild(noneBtn);
+
+      recentStages.forEach(stg => {
+        const b = document.createElement("button");
+        b.className = "tab-btn" + (selectedStage === stg ? " active-green" : "");
+        b.textContent = stg;
+        b.onclick = () => selectStageForRecord(stg);
+        quick.appendChild(b);
+      });
+    }
+
+    function renderWeaponPickerBlock(parent, onSelectWeapon) {
+      const searchRow = document.createElement("div");
+      searchRow.className = "search-row";
+      const searchInput = document.createElement("input");
+      searchInput.type = "text";
+      searchInput.placeholder = "ブキ名で絞り込み（例：52、リッター、ワイパー）";
+      searchInput.value = weaponSearchQuery;
+      searchInput.oninput = (e) => {
+        weaponSearchQuery = e.target.value;
+        renderWeaponGridItems(gridEl, onSelectWeapon);
+      };
+      const clearSearch = document.createElement("button");
+      clearSearch.className = "btn";
+      clearSearch.textContent = "クリア";
+      clearSearch.onclick = () => {
+        weaponSearchQuery = "";
+        searchInput.value = "";
+        renderWeaponGridItems(gridEl, onSelectWeapon);
+      };
+      searchRow.appendChild(searchInput);
+      searchRow.appendChild(clearSearch);
+      parent.appendChild(searchRow);
+
+      const recents = getRecentEncounteredWeapons();
+      if (recents.length > 0 && !weaponSearchQuery) {
+        const rLabel = document.createElement("div");
+        rLabel.className = "sub-label";
+        rLabel.textContent = "最近対戦した相手ブキ（1タップ即記録）";
+        parent.appendChild(rLabel);
+        const rTabs = document.createElement("div");
+        rTabs.className = "tabs";
+        recents.forEach(rw => {
+          const b = document.createElement("button");
+          b.className = "tab-btn";
+          b.style.borderColor = recordMode === "kill" ? "var(--green)" : "var(--cyan)";
+          const iconMeta = WEAPON_CLASS_ICONS[rw.cls];
+          b.appendChild(createTabIcon(iconMeta ? iconMeta.svg : "", iconMeta ? iconMeta.color : "", `main:${rw.name}`, true));
+          b.appendChild(document.createTextNode(rw.name));
+          b.onclick = () => onSelectWeapon(rw.cls, rw.name);
+          rTabs.appendChild(b);
+        });
+        parent.appendChild(rTabs);
+      }
+
+      const clsTabs = document.createElement("div");
+      clsTabs.className = "tabs";
+      ["すべて", ...Object.keys(BASE_WEAPONS)].forEach(cls => {
+        const b = document.createElement("button");
+        const isActive = selectedWeaponClass === cls;
+        b.className = "tab-btn" + (isActive ? " active-cyan" : "");
+        const iconMeta = WEAPON_CLASS_ICONS[cls];
+        if (iconMeta) {
+          b.appendChild(createTabIcon(iconMeta.svg, isActive ? "#fff" : iconMeta.color, null, false));
+        }
+        b.appendChild(document.createTextNode(cls));
+        b.onclick = () => {
+          selectedWeaponClass = cls;
+          renderModeDynamicArea();
+        };
+        clsTabs.appendChild(b);
+      });
+      parent.appendChild(clsTabs);
+
+      const gridEl = document.createElement("div");
+      gridEl.className = "item-grid";
+      parent.appendChild(gridEl);
+      renderWeaponGridItems(gridEl, onSelectWeapon);
+    }
+
+    function renderWeaponGridItems(gridEl, onSelectWeapon) {
+      gridEl.innerHTML = "";
+      const q = weaponSearchQuery.trim().toLowerCase();
+      const weapons = getAllWeaponsList().filter(w => {
+        const matchCls = q ? true : (selectedWeaponClass === "すべて" || w.cls === selectedWeaponClass);
+        const matchQ = !q || w.name.toLowerCase().includes(q) || w.cls.toLowerCase().includes(q);
+        return matchCls && matchQ;
+      });
+
+      if (weapons.length === 0) {
+        const msg = document.createElement("div");
+        msg.style.color = "var(--muted)";
+        msg.style.fontSize = "0.85rem";
+        msg.textContent = "一致するブキがありません。下の「3. カスタマイズ」から追加できます。";
+        gridEl.appendChild(msg);
+        return;
+      }
+
+      weapons.forEach(w => {
+        const btn = document.createElement("button");
+        btn.className = "item-btn";
+        const iconMeta = WEAPON_CLASS_ICONS[w.cls];
+        btn.appendChild(
+          createIconBadge(
+            iconMeta ? iconMeta.svg : "",
+            iconMeta ? iconMeta.darkBgColor : "#38bdf8",
+            `main:${w.name}`
+          )
+        );
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = w.name;
+        const miniSpan = document.createElement("span");
+        miniSpan.className = "mini";
+        miniSpan.textContent = w.cls;
+        btn.appendChild(nameSpan);
+        btn.appendChild(miniSpan);
+        btn.onclick = () => onSelectWeapon(w.cls, w.name);
+        gridEl.appendChild(btn);
+      });
+    }
+
+    function renderModeDynamicArea() {
+      const area = document.getElementById("modeDynamicArea");
+      area.innerHTML = "";
+
+      if (recordMode === "kill") {
+        const aLabel = document.createElement("div");
+        aLabel.className = "sub-label";
+        aLabel.textContent = "キルの種類";
+        area.appendChild(aLabel);
+
+        const aTabs = document.createElement("div");
+        aTabs.className = "tabs";
+        [
+          { id: "ソロ", label: "👤 ソロ", cls: "active-green" },
+          { id: "アシスト", label: "🤝 アシスト", cls: "active-orange" },
+          { id: "トドメ", label: "💥 トドメ", cls: "active-cyan" }
+        ].forEach(opt => {
+          const b = document.createElement("button");
+          b.className = "tab-btn" + (killType === opt.id ? " " + opt.cls : "");
+          b.textContent = opt.label;
+          b.onclick = () => { killType = opt.id; renderModeDynamicArea(); };
+          aTabs.appendChild(b);
+        });
+        area.appendChild(aTabs);
+
+        renderIndirectSection(area);
+
+        const kfLabel = document.createElement("div");
+        kfLabel.className = "sub-label";
+        kfLabel.textContent = "主要因（バレルスピナー無印：メインは直射／曲射を選択可能）";
+        area.appendChild(kfLabel);
+
+        const kfGrid = document.createElement("div");
+        kfGrid.className = "cat-tabs-5";
+        [
+          { id: "main", label: "🔫 メイン\n（直射）", active: "active-kill-green" },
+          { id: "lob", label: "🏹 メイン\n（曲射）", active: "active-kill-lob" },
+          { id: "sub", label: "💦 サブ\n(スプリンクラー)", active: "active-sub" },
+          { id: "sp", label: "📡 スペシャル\n(ホップソナー)", active: "active-sp" },
+          { id: "other", label: "⚠️ その他\n(ホコ・ハナビ等)", active: "active-other" }
+        ].forEach(f => {
+          const b = document.createElement("button");
+          b.className = "cat-btn" + (killFactorType === f.id ? " " + f.active : "");
+          b.style.whiteSpace = "pre-line";
+          b.textContent = f.label;
+          b.onclick = () => { killFactorType = f.id; renderModeDynamicArea(); };
+          kfGrid.appendChild(b);
+        });
+        area.appendChild(kfGrid);
+
+        if (killFactorType === "other") {
+          const oLabel = document.createElement("div");
+          oLabel.className = "sub-label";
+          oLabel.textContent = "その他のキル要因を選択（選択中の項目で下の相手ブキを記録します）";
+          area.appendChild(oLabel);
+
+          const oGrid = document.createElement("div");
+          oGrid.className = "item-grid";
+          oGrid.style.marginBottom = "12px";
+          OTHER_CAUSES.forEach(other => {
+            const btn = document.createElement("button");
+            btn.className = "item-btn" + (selectedKillOther === other ? " selected-other" : "");
+            btn.appendChild(createIconBadge(OTHER_ICONS[other] || SPECIAL_DEFAULT_ICON, "#c084fc", `other:${other}`));
+            const txt = document.createElement("span");
+            txt.textContent = other;
+            btn.appendChild(txt);
+            btn.onclick = () => {
+              selectedKillOther = other;
+              renderModeDynamicArea();
+            };
+            oGrid.appendChild(btn);
+          });
+          area.appendChild(oGrid);
+        }
+
+        const espLabel = document.createElement("div");
+        espLabel.className = "sub-label";
+        espLabel.textContent = "⚡ 相手の発動中スペシャル（任意：スペシャル発動中を狩った場合に選択）";
+        area.appendChild(espLabel);
+
+        const espTabs = document.createElement("div");
+        espTabs.className = "tabs";
+        const espNoneBtn = document.createElement("button");
+        espNoneBtn.className = "tab-btn" + (selectedEnemySp === "" ? " active-cyan" : "");
+        espNoneBtn.textContent = "なし（通常）";
+        espNoneBtn.onclick = () => { selectedEnemySp = ""; renderModeDynamicArea(); };
+        espTabs.appendChild(espNoneBtn);
+
+        ENEMY_ACTIVE_SPECIALS.forEach(sp => {
+          const isSelected = selectedEnemySp === sp;
+          const b = document.createElement("button");
+          b.className = "tab-btn" + (isSelected ? " active-pink" : "");
+          b.appendChild(createTabIcon(SPECIAL_DEFAULT_ICON, isSelected ? "#fff" : "#e11d48", `sp:${sp}`, true));
+          b.appendChild(document.createTextNode(sp));
+          b.onclick = () => {
+            selectedEnemySp = isSelected ? "" : sp;
+            renderModeDynamicArea();
+          };
+          espTabs.appendChild(b);
+        });
+
+        if (selectedEnemySp) {
+          const quickBtn = document.createElement("button");
+          quickBtn.className = "btn btn-sm btn-primary";
+          quickBtn.textContent = `ブキ不明のまま「${selectedEnemySp}」狩りを即記録`;
+          quickBtn.onclick = () => recordKill("不明", "不明");
+          espTabs.appendChild(quickBtn);
+        }
+        area.appendChild(espTabs);
+
+        const wLabel = document.createElement("div");
+        wLabel.className = "sub-label";
+        wLabel.textContent = "倒した相手のブキをタップして即記録";
+        area.appendChild(wLabel);
+
+        renderWeaponPickerBlock(area, (cls, name) => recordKill(cls, name));
+      } else {
+        const sLabel = document.createElement("div");
+        sLabel.className = "sub-label";
+        sLabel.textContent = "立ち回り・状況原因（任意：選んでから下の主要因を押すと同時記録）";
+        area.appendChild(sLabel);
+
+        const sTabs = document.createElement("div");
+        sTabs.className = "tabs";
+        const noneBtn = document.createElement("button");
+        noneBtn.className = "tab-btn" + (selectedSituation === "" ? " active-cyan" : "");
+        noneBtn.textContent = "指定なし";
+        noneBtn.onclick = () => { selectedSituation = ""; renderModeDynamicArea(); };
+        sTabs.appendChild(noneBtn);
+
+        situations.forEach(sit => {
+          const btn = document.createElement("button");
+          btn.className = "tab-btn" + (selectedSituation === sit ? " active-pink" : "");
+          btn.textContent = sit;
+          btn.onclick = () => {
+            selectedSituation = (selectedSituation === sit) ? "" : sit;
+            renderModeDynamicArea();
+          };
+          sTabs.appendChild(btn);
+        });
+        area.appendChild(sTabs);
+
+        renderIndirectSection(area);
+
+        const cLabel = document.createElement("div");
+        cLabel.className = "sub-label";
+        cLabel.textContent = "主要因（何でやられたか？詳細をタップすると即記録）";
+        area.appendChild(cLabel);
+
+        const catTabs = document.createElement("div");
+        catTabs.className = "cat-tabs";
+        [
+          { id: "メイン", label: "🔫 メイン", activeCls: "active-main" },
+          { id: "サブ", label: `💣 サブ (${SUB_WEAPONS.length})`, activeCls: "active-sub" },
+          { id: "スペシャル", label: `⚡ スペシャル (${SPECIAL_WEAPONS.length})`, activeCls: "active-sp" },
+          { id: "その他", label: "⚠️ その他", activeCls: "active-other" }
+        ].forEach(c => {
+          const btn = document.createElement("button");
+          btn.className = "cat-btn" + (deathCat === c.id ? " " + c.activeCls : "");
+          btn.textContent = c.label;
+          btn.onclick = () => { deathCat = c.id; renderModeDynamicArea(); };
+          catTabs.appendChild(btn);
+        });
+        area.appendChild(catTabs);
+
+        if (deathCat === "メイン") {
+          renderWeaponPickerBlock(area, (cls, name) => recordDeath("メイン", cls, name));
+        } else if (deathCat === "サブ") {
+          const grid = document.createElement("div");
+          grid.className = "item-grid";
+          SUB_WEAPONS.forEach(sub => {
+            const btn = document.createElement("button");
+            btn.className = "item-btn";
+            btn.appendChild(createIconBadge(SUB_ICONS[sub] || SUB_ICONS["スプラッシュボム"], "#fb923c", `sub:${sub}`));
+            const sp = document.createElement("span");
+            sp.textContent = sub;
+            btn.appendChild(sp);
+            btn.onclick = () => recordDeath("サブ", "サブウェポン", sub);
+            grid.appendChild(btn);
+          });
+          area.appendChild(grid);
+        } else if (deathCat === "スペシャル") {
+          const grid = document.createElement("div");
+          grid.className = "item-grid";
+          SPECIAL_WEAPONS.forEach(sp => {
+            const btn = document.createElement("button");
+            btn.className = "item-btn";
+            btn.appendChild(createIconBadge(SPECIAL_DEFAULT_ICON, "#fb7185", `sp:${sp}`));
+            const txt = document.createElement("span");
+            txt.textContent = sp;
+            btn.appendChild(txt);
+            btn.onclick = () => recordDeath("スペシャル", "スペシャルウェポン", sp);
+            grid.appendChild(btn);
+          });
+          area.appendChild(grid);
+        } else {
+          const grid = document.createElement("div");
+          grid.className = "item-grid";
+          OTHER_CAUSES.forEach(other => {
+            const btn = document.createElement("button");
+            btn.className = "item-btn";
+            btn.appendChild(createIconBadge(OTHER_ICONS[other] || SPECIAL_DEFAULT_ICON, "#c084fc", `other:${other}`));
+            const txt = document.createElement("span");
+            txt.textContent = other;
+            btn.appendChild(txt);
+            btn.onclick = () => recordDeath("その他", "その他", other);
+            grid.appendChild(btn);
+          });
+          area.appendChild(grid);
+        }
+      }
+    }
+
+    function renderPeriodFilterUI() {
+      const typeEl = document.getElementById("periodTypeTabs");
+      typeEl.innerHTML = "";
+      [
+        { id: "all", label: "全期間" },
+        { id: "day", label: "日" },
+        { id: "week", label: "週" },
+        { id: "month", label: "月" },
+        { id: "season", label: "シーズン" }
+      ].forEach(pt => {
+        const b = document.createElement("button");
+        b.className = "tab-btn" + (periodType === pt.id ? " active-cyan" : "");
+        b.textContent = pt.label;
+        b.onclick = () => {
+          periodType = pt.id;
+          renderStats();
+        };
+        typeEl.appendChild(b);
+      });
+
+      const ctrl = document.getElementById("periodControls");
+      ctrl.innerHTML = "";
+      if (periodType === "all") return;
+
+      const appendRangeCheckbox = () => {
+        const lbl = document.createElement("label");
+        lbl.className = "range-toggle";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = periodRangeMode;
+        cb.onchange = (e) => {
+          periodRangeMode = e.target.checked;
+          if (periodRangeMode) {
+            if (periodType === "day" && dayEnd < dayStart) dayEnd = dayStart;
+            if (periodType === "week" && weekEnd < weekStart) weekEnd = weekStart;
+            if (periodType === "month" && monthEnd < monthStart) monthEnd = monthStart;
+            if (periodType === "season" && seasonEnd < seasonStart) seasonEnd = seasonStart;
+          }
+          renderStats();
+        };
+        lbl.appendChild(cb);
+        lbl.appendChild(document.createTextNode("範囲指定（〜から〜まで）"));
+        ctrl.appendChild(lbl);
+      };
+
+      if (periodType === "day") {
+        const sIn = document.createElement("input");
+        sIn.type = "date";
+        sIn.value = dayStart;
+        sIn.onchange = (e) => {
+          if (!e.target.value) return;
+          dayStart = e.target.value;
+          if (!periodRangeMode) dayEnd = dayStart;
+          renderStats();
+        };
+        ctrl.appendChild(sIn);
+
+        if (periodRangeMode) {
+          ctrl.appendChild(document.createTextNode("〜"));
+          const eIn = document.createElement("input");
+          eIn.type = "date";
+          eIn.value = dayEnd;
+          eIn.onchange = (e) => {
+            if (!e.target.value) return;
+            dayEnd = e.target.value;
+            renderStats();
+          };
+          ctrl.appendChild(eIn);
+        }
+
+        const addQuickDay = (label, fn) => {
+          const b = document.createElement("button");
+          b.className = "btn btn-sm";
+          b.textContent = label;
+          b.onclick = fn;
+          ctrl.appendChild(b);
+        };
+        addQuickDay("今日", () => {
+          periodRangeMode = false;
+          dayStart = TODAY_YMD;
+          dayEnd = TODAY_YMD;
+          renderStats();
+        });
+        addQuickDay("昨日", () => {
+          const y = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate() - 1);
+          periodRangeMode = false;
+          dayStart = toYMD(y);
+          dayEnd = dayStart;
+          renderStats();
+        });
+        addQuickDay("直近7日間", () => {
+          const s = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate() - 6);
+          periodRangeMode = true;
+          dayStart = toYMD(s);
+          dayEnd = TODAY_YMD;
+          renderStats();
+        });
+        appendRangeCheckbox();
+      } else if (periodType === "week") {
+        const counts = {};
+        const weekSet = new Set();
+        for (let i = 0; i < 26; i++) {
+          const d = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate() - i * 7);
+          weekSet.add(toYMD(getWeekStart(d)));
+        }
+        logs.forEach(l => {
+          const d = parseLogDate(l);
+          if (!d) return;
+          const w = toYMD(getWeekStart(d));
+          weekSet.add(w);
+          counts[w] = (counts[w] || 0) + 1;
+        });
+        weekSet.add(weekStart);
+        weekSet.add(weekEnd);
+        const weeks = [...weekSet].sort().reverse();
+
+        const buildWeekSel = (val, onChange) => {
+          const sel = document.createElement("select");
+          weeks.forEach(w => {
+            const opt = document.createElement("option");
+            opt.value = w;
+            const tag = w === THIS_WEEK_YMD ? " [今週]" : "";
+            const cnt = counts[w] ? ` (${counts[w]}件)` : "";
+            opt.textContent = `${formatWeekLabel(w)}${tag}${cnt}`;
+            sel.appendChild(opt);
+          });
+          sel.value = val;
+          sel.onchange = (e) => onChange(e.target.value);
+          return sel;
+        };
+
+        ctrl.appendChild(buildWeekSel(weekStart, (v) => {
+          weekStart = v;
+          if (!periodRangeMode) weekEnd = v;
+          renderStats();
+        }));
+        if (periodRangeMode) {
+          ctrl.appendChild(document.createTextNode("〜"));
+          ctrl.appendChild(buildWeekSel(weekEnd, (v) => {
+            weekEnd = v;
+            renderStats();
+          }));
+        }
+
+        const bThis = document.createElement("button");
+        bThis.className = "btn btn-sm";
+        bThis.textContent = "今週";
+        bThis.onclick = () => { periodRangeMode = false; weekStart = THIS_WEEK_YMD; weekEnd = THIS_WEEK_YMD; renderStats(); };
+        ctrl.appendChild(bThis);
+
+        const bLast = document.createElement("button");
+        bLast.className = "btn btn-sm";
+        bLast.textContent = "先週";
+        bLast.onclick = () => {
+          const lw = toYMD(getWeekStart(new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate() - 7)));
+          periodRangeMode = false; weekStart = lw; weekEnd = lw; renderStats();
+        };
+        ctrl.appendChild(bLast);
+        appendRangeCheckbox();
+      } else if (periodType === "month") {
+        const counts = {};
+        const monthSet = new Set();
+        for (let i = 0; i < 24; i++) {
+          const d = new Date(NOW.getFullYear(), NOW.getMonth() - i, 1);
+          monthSet.add(toYM(d));
+        }
+        logs.forEach(l => {
+          const d = parseLogDate(l);
+          if (!d) return;
+          const ym = toYM(d);
+          monthSet.add(ym);
+          counts[ym] = (counts[ym] || 0) + 1;
+        });
+        monthSet.add(monthStart);
+        monthSet.add(monthEnd);
+        const months = [...monthSet].sort().reverse();
+
+        const buildMonthSel = (val, onChange) => {
+          const sel = document.createElement("select");
+          months.forEach(ym => {
+            const [y, m] = ym.split("-");
+            const opt = document.createElement("option");
+            opt.value = ym;
+            const cnt = counts[ym] ? ` (${counts[ym]}件)` : "";
+            opt.textContent = `${y}年${Number(m)}月${cnt}`;
+            sel.appendChild(opt);
+          });
+          sel.value = val;
+          sel.onchange = (e) => onChange(e.target.value);
+          return sel;
+        };
+
+        ctrl.appendChild(buildMonthSel(monthStart, (v) => {
+          monthStart = v;
+          if (!periodRangeMode) monthEnd = v;
+          renderStats();
+        }));
+        if (periodRangeMode) {
+          ctrl.appendChild(document.createTextNode("〜"));
+          ctrl.appendChild(buildMonthSel(monthEnd, (v) => {
+            monthEnd = v;
+            renderStats();
+          }));
+        }
+
+        const bThis = document.createElement("button");
+        bThis.className = "btn btn-sm";
+        bThis.textContent = "今月";
+        bThis.onclick = () => { periodRangeMode = false; monthStart = THIS_MONTH_YM; monthEnd = THIS_MONTH_YM; renderStats(); };
+        ctrl.appendChild(bThis);
+
+        const bLast = document.createElement("button");
+        bLast.className = "btn btn-sm";
+        bLast.textContent = "先月";
+        bLast.onclick = () => {
+          const lm = toYM(new Date(NOW.getFullYear(), NOW.getMonth() - 1, 1));
+          periodRangeMode = false; monthStart = lm; monthEnd = lm; renderStats();
+        };
+        ctrl.appendChild(bLast);
+        appendRangeCheckbox();
+      } else if (periodType === "season") {
+        const counts = {};
+        let minCode = 2022 * 4 + 2;
+        let maxCode = THIS_SEASON_CODE;
+
+        logs.forEach(l => {
+          const d = parseLogDate(l);
+          if (!d) return;
+          const sc = getSeasonCode(d);
+          if (sc < minCode) minCode = sc;
+          if (sc > maxCode) maxCode = sc;
+          counts[sc] = (counts[sc] || 0) + 1;
+        });
+
+        const seasons = [];
+        for (let c = maxCode; c >= minCode; c--) seasons.push(c);
+
+        const buildSeasonSel = (val, onChange) => {
+          const sel = document.createElement("select");
+          seasons.forEach(c => {
+            const opt = document.createElement("option");
+            opt.value = String(c);
+            const cnt = counts[c] ? ` (${counts[c]}件)` : "";
+            opt.textContent = `${formatSeasonLabel(c)}${cnt}`;
+            sel.appendChild(opt);
+          });
+          sel.value = String(val);
+          sel.onchange = (e) => onChange(Number(e.target.value));
+          return sel;
+        };
+
+        ctrl.appendChild(buildSeasonSel(seasonStart, (v) => {
+          seasonStart = v;
+          if (!periodRangeMode) seasonEnd = v;
+          renderStats();
+        }));
+        if (periodRangeMode) {
+          ctrl.appendChild(document.createTextNode("〜"));
+          ctrl.appendChild(buildSeasonSel(seasonEnd, (v) => {
+            seasonEnd = v;
+            renderStats();
+          }));
+        }
+
+        const bThis = document.createElement("button");
+        bThis.className = "btn btn-sm";
+        bThis.textContent = "今シーズン";
+        bThis.onclick = () => { periodRangeMode = false; seasonStart = THIS_SEASON_CODE; seasonEnd = THIS_SEASON_CODE; renderStats(); };
+        ctrl.appendChild(bThis);
+
+        const bPrev = document.createElement("button");
+        bPrev.className = "btn btn-sm";
+        bPrev.textContent = "前シーズン";
+        bPrev.onclick = () => {
+          periodRangeMode = false;
+          seasonStart = THIS_SEASON_CODE - 1;
+          seasonEnd = THIS_SEASON_CODE - 1;
+          renderStats();
+        };
+        ctrl.appendChild(bPrev);
+        appendRangeCheckbox();
+      }
+    }
+
+    function renderRatioBar(barId, legendId, items, total) {
+      const bar = document.getElementById(barId);
+      const legend = document.getElementById(legendId);
+      bar.innerHTML = "";
+      legend.innerHTML = "";
+
+      const meta = [
+        { key: "メイン", cls: "seg-main", color: "#0ea5e9" },
+        { key: "サブ", cls: "seg-sub", color: "#f97316" },
+        { key: "スペシャル", cls: "seg-sp", color: "#f43f5e" },
+        { key: "その他", cls: "seg-other", color: "#a855f7" }
+      ];
+      const counts = { "メイン": 0, "サブ": 0, "スペシャル": 0, "その他": 0 };
+      items.forEach(l => { counts[l.category] = (counts[l.category] || 0) + 1; });
+
+      meta.forEach(m => {
+        const cnt = counts[m.key];
+        const pct = total > 0 ? ((cnt / total) * 100).toFixed(1) : "0.0";
+        if (total > 0 && cnt > 0) {
+          const seg = document.createElement("div");
+          seg.className = "ratio-seg " + m.cls;
+          seg.style.width = `${pct}%`;
+          bar.appendChild(seg);
+        }
+        const leg = document.createElement("span");
+        const dot = document.createElement("span");
+        dot.className = "dot";
+        dot.style.background = m.color;
+        leg.appendChild(dot);
+        leg.appendChild(document.createTextNode(`${m.key}: ${cnt}回 (${pct}%)`));
+        legend.appendChild(leg);
+      });
+    }
+
+    function renderStats() {
+      renderPeriodFilterUI();
+
+      const periodMatched = logs.filter(matchesPeriod);
+
+      const hasUnsetMode = periodMatched.some(l => !l.mode);
+      const modeFilterEl = document.getElementById("filterModeTabs");
+      modeFilterEl.innerHTML = "";
+      const modeOptions = ["全モード", ...MODES];
+      if (hasUnsetMode) modeOptions.push("未指定");
+      if (!modeOptions.includes(filterMode)) filterMode = "全モード";
+
+      modeOptions.forEach(m => {
+        const b = document.createElement("button");
+        b.className = "tab-btn" + (filterMode === m ? " active-cyan" : "");
+        if (MODE_ICONS[m] || customIcons[`mode:${m}`]) {
+          b.appendChild(createTabIcon(MODE_ICONS[m] || "", "", `mode:${m}`, false));
+        }
+        b.appendChild(document.createTextNode(m));
+        b.onclick = () => { filterMode = m; renderStats(); };
+        modeFilterEl.appendChild(b);
+      });
+
+      const modeMatched = periodMatched.filter(l => {
+        if (filterMode === "全モード") return true;
+        if (filterMode === "未指定") return !l.mode;
+        return l.mode === filterMode;
+      });
+
+      const filterEl = document.getElementById("filterRuleTabs");
+      filterEl.innerHTML = "";
+      ["全ルール", ...RULES].forEach(rule => {
+        const b = document.createElement("button");
+        b.className = "tab-btn" + (filterRule === rule ? " active" : "");
+        if (RULE_ICONS[rule] || customIcons[`rule:${rule}`]) {
+          b.appendChild(createTabIcon(RULE_ICONS[rule] || "", "", `rule:${rule}`, false));
+        }
+        b.appendChild(document.createTextNode(rule));
+        b.onclick = () => { filterRule = rule; renderStats(); };
+        filterEl.appendChild(b);
+      });
+
+      const ruleMatched = filterRule === "全ルール" ? modeMatched : modeMatched.filter(l => l.rule === filterRule);
+      const stgCounts = {};
+      ruleMatched.forEach(l => {
+        const key = l.stage || "__NONE__";
+        stgCounts[key] = (stgCounts[key] || 0) + 1;
+      });
+
+      const stgSel = document.getElementById("filterStageSelect");
+      stgSel.innerHTML = "";
+      const allOpt = document.createElement("option");
+      allOpt.value = "全ステージ";
+      allOpt.textContent = `全ステージ (${ruleMatched.length}件)`;
+      stgSel.appendChild(allOpt);
+
+      if (stgCounts["__NONE__"]) {
+        const noneOpt = document.createElement("option");
+        noneOpt.value = "__NONE__";
+        noneOpt.textContent = `ステージ未指定 (${stgCounts["__NONE__"]}件)`;
+        stgSel.appendChild(noneOpt);
+      }
+
+      STAGES.forEach(stg => {
+        const opt = document.createElement("option");
+        opt.value = stg;
+        const cnt = stgCounts[stg] || 0;
+        opt.textContent = cnt > 0 ? `${stg} (${cnt}件)` : stg;
+        stgSel.appendChild(opt);
+      });
+      stgSel.value = filterStage;
+      stgSel.onchange = (e) => { filterStage = e.target.value; renderStats(); };
+
+      const filtered = ruleMatched.filter(l => {
+        if (filterStage === "全ステージ") return true;
+        if (filterStage === "__NONE__") return !l.stage;
+        return l.stage === filterStage;
+      });
+
+      const kills = filtered.filter(l => l.type === "kill");
+      const deaths = filtered.filter(l => l.type === "death");
+      const kCount = kills.length;
+      const dCount = deaths.length;
+      const kdRatio = dCount === 0 ? (kCount > 0 ? "∞" : "0.00") : (kCount / dCount).toFixed(2);
+      const soloKills = kills.filter(l => l.assist === "ソロ" || (!l.assist)).length;
+      const assistKills = kills.filter(l => l.assist === "アシスト" || l.assist === "アシストあり").length;
+      const todomeKills = kills.filter(l => l.assist === "トドメ").length;
+      const soloPct = kCount > 0 ? ((soloKills / kCount) * 100).toFixed(0) : "0";
+      const lobKills = kills.filter(l => l.killFactor === "メイン (曲射)").length;
+
+      const stageLabel = filterStage === "全ステージ" ? "全ステージ" : (filterStage === "__NONE__" ? "未指定" : filterStage);
+      document.getElementById("summaryTotal").textContent = `${getPeriodSummaryLabel()} ｜ ${filterMode} × ${filterRule} × ${stageLabel}`;
+
+      const kpiGrid = document.getElementById("kpiGrid");
+      kpiGrid.innerHTML = "";
+      [
+        { kdIcon: "kill", title: "キル数 (うち曲射)", val: `${kCount} (🏹${lobKills})`, color: "var(--green)" },
+        { kdIcon: "death", title: "デス数", val: `${dCount}`, color: "var(--pink)" },
+        { kdIcon: null, title: "⚖️ キル/デス比", val: kdRatio, color: "#b45309" },
+        { kdIcon: null, title: "👤 ソロ率 (ソ/ア/ト)", val: `${soloPct}% (${soloKills}/${assistKills}/${todomeKills})`, color: "var(--cyan)" }
+      ].forEach(k => {
+        const box = document.createElement("div");
+        box.className = "kpi-box";
+        const t = document.createElement("div");
+        t.className = "kpi-title";
+        if (k.kdIcon) t.appendChild(createKdIconEl(k.kdIcon, false));
+        t.appendChild(document.createTextNode(k.title));
+        const v = document.createElement("div");
+        v.className = "kpi-val";
+        v.style.color = k.color;
+        v.textContent = k.val;
+        box.appendChild(t);
+        box.appendChild(v);
+        kpiGrid.appendChild(box);
+      });
+
+      const kTitle = document.getElementById("killRatioTitle");
+      kTitle.innerHTML = "";
+      kTitle.appendChild(createKdIconEl("kill", false));
+      kTitle.appendChild(document.createTextNode("キル要因の内訳"));
+
+      const dTitle = document.getElementById("deathRatioTitle");
+      dTitle.innerHTML = "";
+      dTitle.appendChild(createKdIconEl("death", false));
+      dTitle.appendChild(document.createTextNode("デス原因の内訳"));
+
+      renderRatioBar("killRatioBar", "killRatioLegend", kills, kCount);
+      renderRatioBar("deathRatioBar", "deathRatioLegend", deaths, dCount);
+
+      const viewEl = document.getElementById("statViewTabs");
+      viewEl.innerHTML = "";
+      STAT_VIEWS.forEach(v => {
+        const b = document.createElement("button");
+        b.className = "tab-btn" + (statView === v.id ? " active-cyan" : "");
+        if (v.kdIcon) b.appendChild(createKdIconEl(v.kdIcon, false));
+        b.appendChild(document.createTextNode(v.label));
+        b.onclick = () => { statView = v.id; renderStats(); };
+        viewEl.appendChild(b);
+      });
+
+      const sortEl = document.getElementById("matchupSortTabs");
+      if (statView === "matchup" || statView === "matchupClass") {
+        sortEl.style.display = "flex";
+        sortEl.innerHTML = "";
+        [
+          { id: "adv", label: "有利順（K-D差）" },
+          { id: "disadv", label: "不利順（デス超過）" },
+          { id: "total", label: "遭遇数順（キル+デス）" }
+        ].forEach(s => {
+          const b = document.createElement("button");
+          b.className = "tab-btn" + (matchupSort === s.id ? " active-green" : "");
+          b.textContent = s.label;
+          b.onclick = () => { matchupSort = s.id; renderStats(); };
+          sortEl.appendChild(b);
+        });
+      } else {
+        sortEl.style.display = "none";
+      }
+
+      const statList = document.getElementById("statList");
+      statList.innerHTML = "";
+
+      if (statView === "matchup" || statView === "matchupClass" || statView === "stageSummary" || statView === "modeSummary") {
+        const map = {};
+        filtered.forEach(l => {
+          let key = null;
+          let subLabel = "";
+          if (statView === "matchup") {
+            if (l.type === "kill" && l.detail !== "不明") { key = l.detail; subLabel = l.subGroup; }
+            else if (l.type === "death" && l.category === "メイン") { key = l.detail; subLabel = l.subGroup; }
+          } else if (statView === "matchupClass") {
+            if (l.type === "kill" && l.subGroup !== "不明") key = l.subGroup;
+            else if (l.type === "death" && l.category === "メイン") key = l.subGroup;
+          } else if (statView === "modeSummary") {
+            key = l.mode || "モード未指定";
+          } else {
+            key = l.stage || "ステージ未指定";
+          }
+          if (!key) return;
+
+          if (!map[key]) map[key] = { key, subLabel, k: 0, d: 0, solo: 0, assist: 0, todome: 0 };
+          if (l.type === "kill") {
+            map[key].k++;
+            if (l.assist === "アシスト" || l.assist === "アシストあり") map[key].assist++;
+            else if (l.assist === "トドメ") map[key].todome++;
+            else map[key].solo++;
+          } else {
+            map[key].d++;
+          }
+        });
+
+        let entries = Object.values(map);
+        if (statView === "stageSummary" || statView === "modeSummary") {
+          entries.sort((a, b) => (b.k + b.d) - (a.k + a.d));
+        } else if (matchupSort === "adv") {
+          entries.sort((a, b) => (b.k - b.d) - (a.k - a.d) || b.k - a.k);
+        } else if (matchupSort === "disadv") {
+          entries.sort((a, b) => (b.d - b.k) - (a.d - a.k) || b.d - a.d);
+        } else {
+          entries.sort((a, b) => (b.k + b.d) - (a.k + a.d));
+        }
+
+        if (entries.length === 0) {
+          const empty = document.createElement("div");
+          empty.style.color = "var(--muted)";
+          empty.style.fontSize = "0.86rem";
+          empty.textContent = "指定条件に該当するデータがありません。";
+          statList.appendChild(empty);
+        } else {
+          entries.forEach(e => {
+            const tot = e.k + e.d;
+            const kPct = ((e.k / tot) * 100).toFixed(1);
+            const dPct = ((e.d / tot) * 100).toFixed(1);
+            const diff = e.k - e.d;
+            const diffStr = diff > 0 ? `+${diff}` : `${diff}`;
+            const kd = e.d === 0 ? (e.k > 0 ? "∞" : "0") : (e.k / e.d).toFixed(2);
+
+            const item = document.createElement("div");
+            item.className = "stat-item";
+
+            const header = document.createElement("div");
+            header.className = "stat-header";
+
+            const left = document.createElement("span");
+            const titleTxt = e.subLabel ? `${e.key} (${e.subLabel})` : e.key;
+            left.appendChild(document.createTextNode(titleTxt + " "));
+            const badge = document.createElement("span");
+            badge.className = "badge-adv " + (diff > 0 ? "adv-win" : (diff < 0 ? "adv-lose" : "adv-even"));
+            badge.textContent = diff > 0 ? `有利 ${diffStr}` : (diff < 0 ? `不利 ${diffStr}` : "五分 0");
+            left.appendChild(badge);
+
+            const right = document.createElement("span");
+            right.className = "stat-right-kd";
+            right.appendChild(createKdIconEl("kill", false));
+            right.appendChild(document.createTextNode(`${e.k} vs `));
+            right.appendChild(createKdIconEl("death", false));
+            const typeTxt = e.k > 0 ? ` [ソロ${e.solo}/アシ${e.assist}/トド${e.todome}]` : "";
+            right.appendChild(document.createTextNode(`${e.d} (K/D ${kd})${typeTxt}`));
+
+            header.appendChild(left);
+            header.appendChild(right);
+
+            const barBg = document.createElement("div");
+            barBg.className = "matchup-bar-bg";
+            const kBar = document.createElement("div");
+            kBar.className = "m-kill";
+            kBar.style.width = `${kPct}%`;
+            const dBar = document.createElement("div");
+            dBar.className = "m-death";
+            dBar.style.width = `${dPct}%`;
+            barBg.appendChild(kBar);
+            barBg.appendChild(dBar);
+
+            item.appendChild(header);
+            item.appendChild(barBg);
+            statList.appendChild(item);
+          });
+        }
+      } else if (statView === "killDetail") {
+        const typeCounts = { "ソロ": 0, "アシスト": 0, "トドメ": 0 };
+        const factorCounts = {};
+        const enemySpCounts = {};
+        const weaponStats = {};
+        let spHuntTotal = 0;
+
+        kills.forEach(l => {
+          const kt = (l.assist === "アシスト" || l.assist === "アシストあり") ? "アシスト" : (l.assist === "トドメ" ? "トドメ" : "ソロ");
+          typeCounts[kt]++;
+
+          const fk = l.killFactor || l.category;
+          factorCounts[fk] = (factorCounts[fk] || 0) + 1;
+
+          if (l.enemySp) {
+            spHuntTotal++;
+            enemySpCounts[l.enemySp] = (enemySpCounts[l.enemySp] || 0) + 1;
+          }
+
+          if (!weaponStats[l.detail]) weaponStats[l.detail] = { total: 0, solo: 0, assist: 0, todome: 0, lob: 0, spHunt: 0, cls: l.subGroup };
+          weaponStats[l.detail].total++;
+          if (kt === "アシスト") weaponStats[l.detail].assist++;
+          else if (kt === "トドメ") weaponStats[l.detail].todome++;
+          else weaponStats[l.detail].solo++;
+          if (l.killFactor === "メイン (曲射)") weaponStats[l.detail].lob++;
+          if (l.enemySp) weaponStats[l.detail].spHunt++;
+        });
+
+        const addSubHeader = (txt) => {
+          const h = document.createElement("div");
+          h.className = "sub-label";
+          h.style.marginTop = "6px";
+          h.textContent = txt;
+          statList.appendChild(h);
+        };
+
+        if (kCount === 0) {
+          const empty = document.createElement("div");
+          empty.style.color = "var(--muted)";
+          empty.style.fontSize = "0.86rem";
+          empty.textContent = "指定条件に該当するキル記録がありません。";
+          statList.appendChild(empty);
+        } else {
+          addSubHeader("キルの種類別の回数（ソロ / アシスト / トドメ）");
+          Object.entries(typeCounts).sort((a, b) => b[1] - a[1]).forEach(([label, cnt]) => {
+            const pct = ((cnt / kCount) * 100).toFixed(1);
+            statList.appendChild(createSimpleBarRow(label, `${cnt}回 (${pct}%)`, pct, "green"));
+          });
+
+          addSubHeader("キル要因別の回数（直射 / 曲射 / サブ / SP / その他）");
+          Object.entries(factorCounts).sort((a, b) => b[1] - a[1]).forEach(([label, cnt]) => {
+            const pct = ((cnt / kCount) * 100).toFixed(1);
+            statList.appendChild(createSimpleBarRow(label, `${cnt}回 (${pct}%)`, pct, "green"));
+          });
+
+          if (spHuntTotal > 0) {
+            addSubHeader(`相手の発動中スペシャル狩り（計${spHuntTotal}回）`);
+            Object.entries(enemySpCounts).sort((a, b) => b[1] - a[1]).forEach(([spName, cnt]) => {
+              const pct = ((cnt / spHuntTotal) * 100).toFixed(1);
+              statList.appendChild(createSimpleBarRow(spName, `${cnt}回 (SP狩りの${pct}%)`, pct, "green"));
+            });
+          }
+
+          addSubHeader("キルした相手ブキランキング（ソロ / アシスト / トドメ / 曲射 / SP狩り内訳）");
+          Object.entries(weaponStats).sort((a, b) => b[1].total - a[1].total).forEach(([wName, st]) => {
+            const pct = ((st.total / kCount) * 100).toFixed(1);
+            const lobTxt = st.lob > 0 ? ` / 曲射:${st.lob}` : "";
+            const spTxt = st.spHunt > 0 ? ` / SP狩り:${st.spHunt}` : "";
+            statList.appendChild(
+              createSimpleBarRow(
+                `${wName} (${st.cls})`,
+                `${st.total}キル (${pct}%) ｜ ソロ:${st.solo} / アシスト:${st.assist} / トドメ:${st.todome}${lobTxt}${spTxt}`,
+                pct,
+                "green"
+              )
+            );
+          });
+        }
+      } else if (statView === "killEnemySp") {
+        const spCounts = {};
+        const spDetailStats = {};
+        let spTotal = 0;
+
+        kills.forEach(l => {
+          if (!l.enemySp) return;
+          spTotal++;
+          spCounts[l.enemySp] = (spCounts[l.enemySp] || 0) + 1;
+          const pairKey = `${l.enemySp} ← ${l.killFactor || l.category} (${l.detail})`;
+          spDetailStats[pairKey] = (spDetailStats[pairKey] || 0) + 1;
+        });
+
+        const addSubHeader = (txt) => {
+          const h = document.createElement("div");
+          h.className = "sub-label";
+          h.style.marginTop = "6px";
+          h.textContent = txt;
+          statList.appendChild(h);
+        };
+
+        if (spTotal === 0) {
+          const empty = document.createElement("div");
+          empty.style.color = "var(--muted)";
+          empty.style.fontSize = "0.86rem";
+          empty.textContent = "相手の発動中スペシャルを狩った記録はまだありません。";
+          statList.appendChild(empty);
+        } else {
+          addSubHeader(`⚡ 発動中スペシャル別キル回数（全${kCount}キル中 ${spTotal}回 / ${((spTotal / kCount) * 100).toFixed(1)}%）`);
+          Object.entries(spCounts).sort((a, b) => b[1] - a[1]).forEach(([spName, cnt]) => {
+            const pct = ((cnt / spTotal) * 100).toFixed(1);
+            statList.appendChild(createSimpleBarRow(spName, `${cnt}回 (SP狩りの${pct}%)`, pct, "green"));
+          });
+
+          addSubHeader("内訳（どの発動中SPを何で・誰から狩ったか）");
+          Object.entries(spDetailStats).sort((a, b) => b[1] - a[1]).forEach(([label, cnt]) => {
+            const pct = ((cnt / spTotal) * 100).toFixed(1);
+            statList.appendChild(createSimpleBarRow(label, `${cnt}回 (${pct}%)`, pct, "green"));
+          });
+        }
+      } else if (statView === "indirect") {
+        const kIndCounts = {};
+        const dIndCounts = {};
+        let kWithInd = 0;
+        let dWithInd = 0;
+
+        kills.forEach(l => {
+          const list = Array.isArray(l.indirect) ? l.indirect : [];
+          if (list.length > 0) kWithInd++;
+          list.forEach(ind => { kIndCounts[ind] = (kIndCounts[ind] || 0) + 1; });
+        });
+        deaths.forEach(l => {
+          const list = Array.isArray(l.indirect) ? l.indirect : [];
+          if (list.length > 0) dWithInd++;
+          list.forEach(ind => { dIndCounts[ind] = (dIndCounts[ind] || 0) + 1; });
+        });
+
+        const addSubHeader = (kdType, txt) => {
+          const h = document.createElement("div");
+          h.className = "sub-label";
+          h.style.marginTop = "6px";
+          h.appendChild(createKdIconEl(kdType, false));
+          h.appendChild(document.createTextNode(txt));
+          statList.appendChild(h);
+        };
+
+        addSubHeader("kill", `キル時に絡んだ間接要因（全${kCount}キル中 ${kWithInd}件に間接要因あり）`);
+        if (kWithInd === 0) {
+          const e = document.createElement("div");
+          e.style.color = "var(--muted)";
+          e.style.fontSize = "0.85rem";
+          e.textContent = "間接要因を含むキル記録はまだありません。";
+          statList.appendChild(e);
+        } else {
+          Object.entries(kIndCounts).sort((a, b) => b[1] - a[1]).forEach(([ind, cnt]) => {
+            const pct = ((cnt / kCount) * 100).toFixed(1);
+            statList.appendChild(createSimpleBarRow(ind, `${cnt}回 (全キルの${pct}%)`, pct, "purple"));
+          });
+        }
+
+        addSubHeader("death", `デス時に絡んだ間接要因（全${dCount}デス中 ${dWithInd}件に間接要因あり）`);
+        if (dWithInd === 0) {
+          const e = document.createElement("div");
+          e.style.color = "var(--muted)";
+          e.style.fontSize = "0.85rem";
+          e.textContent = "間接要因を含むデス記録はまだありません。";
+          statList.appendChild(e);
+        } else {
+          Object.entries(dIndCounts).sort((a, b) => b[1] - a[1]).forEach(([ind, cnt]) => {
+            const pct = ((cnt / dCount) * 100).toFixed(1);
+            statList.appendChild(createSimpleBarRow(ind, `${cnt}回 (全デスの${pct}%)`, pct, "purple"));
+          });
+        }
+      } else {
+        const counts = {};
+        let baseTotal = dCount;
+
+        if (statView === "deathAll") {
+          deaths.forEach(l => {
+            const label = `[${l.category}] ${l.detail}`;
+            counts[label] = (counts[label] || 0) + 1;
+          });
+        } else if (statView === "deathMain") {
+          const sub = deaths.filter(l => l.category === "メイン");
+          baseTotal = sub.length;
+          sub.forEach(l => {
+            const label = `${l.detail} (${l.subGroup})`;
+            counts[label] = (counts[label] || 0) + 1;
+          });
+        } else if (statView === "deathSub") {
+          const sub = deaths.filter(l => l.category === "サブ");
+          baseTotal = sub.length;
+          sub.forEach(l => { counts[l.detail] = (counts[l.detail] || 0) + 1; });
+        } else if (statView === "deathSp") {
+          const sub = deaths.filter(l => l.category === "スペシャル");
+          baseTotal = sub.length;
+          sub.forEach(l => { counts[l.detail] = (counts[l.detail] || 0) + 1; });
+        } else if (statView === "situation") {
+          const sub = deaths.filter(l => l.situation && l.situation.trim() !== "");
+          baseTotal = sub.length;
+          sub.forEach(l => { counts[l.situation] = (counts[l.situation] || 0) + 1; });
+        }
+
+        const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+        if (entries.length === 0) {
+          const empty = document.createElement("div");
+          empty.style.color = "var(--muted)";
+          empty.style.fontSize = "0.86rem";
+          empty.textContent = "指定条件に該当するデス記録がありません。";
+          statList.appendChild(empty);
+        } else {
+          entries.forEach(([label, cnt]) => {
+            const pct = ((cnt / baseTotal) * 100).toFixed(1);
+            statList.appendChild(createSimpleBarRow(label, `${cnt}回 (${pct}%)`, pct, "default"));
+          });
+        }
+      }
+
+      const recentEl = document.getElementById("recentLogs");
+      recentEl.innerHTML = "";
+      [...filtered].reverse().slice(0, 25).forEach(l => {
+        const row = document.createElement("div");
+        row.className = "log-row " + (l.type === "kill" ? "is-kill" : "is-death");
+        const text = document.createElement("span");
+        text.className = "log-text";
+        const modeStr = l.mode ? `${l.mode}/` : "";
+        const stgStr = l.stage ? ` ｜ ${l.stage}` : "";
+        const indList = Array.isArray(l.indirect) ? l.indirect : [];
+        const indStr = indList.length > 0 ? ` ｜ 間接:${indList.join("・")}` : "";
+
+        if (l.type === "kill") {
+          const kt = (l.assist === "アシスト" || l.assist === "アシストあり") ? "アシスト" : (l.assist === "トドメ" ? "トドメ" : "ソロ");
+          const spStr = l.enemySp ? ` (発動SP:${l.enemySp})` : "";
+          text.appendChild(createKdIconEl("kill", false));
+          text.appendChild(document.createTextNode(`キル ｜ ${l.time} ｜ ${modeStr}${l.rule}${stgStr} ｜ 相手:${l.detail}${spStr} ｜ ${l.killFactor} (${kt})${indStr}`));
+        } else {
+          const sitStr = l.situation ? ` ｜ 状況:${l.situation}` : "";
+          text.appendChild(createKdIconEl("death", false));
+          text.appendChild(document.createTextNode(`デス ｜ ${l.time} ｜ ${modeStr}${l.rule}${stgStr} ｜ ${l.category}:${l.detail}${sitStr}${indStr}`));
+        }
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "log-del";
+        delBtn.textContent = "×";
+        delBtn.title = "この記録を削除";
+        delBtn.onclick = () => {
+          logs = logs.filter(item => item.id !== l.id);
+          save();
+          renderModeDynamicArea();
+          renderStats();
+        };
+        row.appendChild(text);
+        row.appendChild(delBtn);
+        recentEl.appendChild(row);
+      });
+    }
+
+    function createSimpleBarRow(leftText, rightText, pct, theme) {
+      const item = document.createElement("div");
+      item.className = "stat-item";
+
+      const header = document.createElement("div");
+      header.className = "stat-header";
+      const lSpan = document.createElement("span");
+      lSpan.textContent = leftText;
+      const vSpan = document.createElement("span");
+      vSpan.textContent = rightText;
+      header.appendChild(lSpan);
+      header.appendChild(vSpan);
+
+      const barBg = document.createElement("div");
+      barBg.className = "bar-bg";
+      const barFill = document.createElement("div");
+      if (theme === "green") barFill.className = "bar-fill-green";
+      else if (theme === "purple") barFill.className = "bar-fill-purple";
+      else barFill.className = "bar-fill";
+      barFill.style.width = `${pct}%`;
+      barBg.appendChild(barFill);
+
+      item.appendChild(header);
+      item.appendChild(barBg);
+      return item;
+    }
+
+    function renderIconManageSection() {
+      const sel = document.getElementById("iconTargetSelect");
+      const prevVal = sel.value;
+      sel.innerHTML = "";
+
+      const targets = getAllIconTargets();
+      const groups = {};
+      targets.forEach(t => {
+        if (!groups[t.group]) groups[t.group] = [];
+        groups[t.group].push(t);
+      });
+
+      Object.entries(groups).forEach(([groupName, items]) => {
+        const og = document.createElement("optgroup");
+        og.label = groupName;
+        items.forEach(item => {
+          const opt = document.createElement("option");
+          opt.value = item.key;
+          const hasImg = customIcons[item.key] ? " [設定済]" : "";
+          opt.textContent = `${item.label}${hasImg}`;
+          og.appendChild(opt);
+        });
+        sel.appendChild(og);
+      });
+
+      if (prevVal && targets.some(t => t.key === prevVal)) {
+        sel.value = prevVal;
+      }
+
+      const iconKeys = Object.keys(customIcons);
+      const totalChars = JSON.stringify(customIcons).length;
+      const kb = (totalChars / 1024).toFixed(1);
+      document.getElementById("iconStatusHint").textContent =
+        `登録済み画像: ${iconKeys.length}個（データ容量目安: 約 ${kb} KB） ／ ファイル名を「バレルスピナー.png」のように項目名と同じにすると一括登録できます。`;
+
+      const listEl = document.getElementById("iconManageTags");
+      listEl.innerHTML = "";
+      const targetMap = {};
+      targets.forEach(t => { targetMap[t.key] = t; });
+
+      iconKeys.forEach(k => {
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        const thumb = document.createElement("img");
+        const isNoDark = targetMap[k] && targetMap[k].noDark;
+        thumb.className = "tag-thumb" + (isNoDark ? " no-dark" : "");
+        thumb.src = customIcons[k];
+        thumb.alt = "";
+        const span = document.createElement("span");
+        span.textContent = targetMap[k] ? targetMap[k].name : k.replace(/^[^:]+:/, "");
+        const del = document.createElement("button");
+        del.textContent = "×";
+        del.title = "元のアイコンに戻す";
+        del.onclick = () => {
+          delete customIcons[k];
+          save();
+          refreshAllUIs();
+        };
+        tag.appendChild(thumb);
+        tag.appendChild(span);
+        tag.appendChild(del);
+        listEl.appendChild(tag);
+      });
+    }
+
+    function refreshAllUIs() {
+      renderTitleIcon();
+      renderModeSwitch();
+      renderRecordModeTabs();
+      renderRecordRuleTabs();
+      renderIconManageSection();
+      renderModeDynamicArea();
+      renderStats();
+    }
+
+    function renderCustomizeSection() {
+      renderIconManageSection();
+
+      const sel = document.getElementById("customWeaponClass");
+      if (sel.options.length === 0) {
+        Object.keys(BASE_WEAPONS).forEach(cls => {
+          const opt = document.createElement("option");
+          opt.value = cls;
+          opt.textContent = cls;
+          sel.appendChild(opt);
+        });
+      }
+
+      const cwTags = document.getElementById("customWeaponTags");
+      cwTags.innerHTML = "";
+      customWeapons.forEach((cw, idx) => {
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        const span = document.createElement("span");
+        span.textContent = `[${cw.cls}] ${cw.name}`;
+        const del = document.createElement("button");
+        del.textContent = "×";
+        del.onclick = () => {
+          customWeapons.splice(idx, 1);
+          save();
+          renderCustomizeSection();
+          renderModeDynamicArea();
+        };
+        tag.appendChild(span);
+        tag.appendChild(del);
+        cwTags.appendChild(tag);
+      });
+
+      const sitTags = document.getElementById("situationManageTags");
+      sitTags.innerHTML = "";
+      situations.forEach((sit, idx) => {
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        const span = document.createElement("span");
+        span.textContent = sit;
+        const del = document.createElement("button");
+        del.textContent = "×";
+        del.onclick = () => {
+          situations.splice(idx, 1);
+          if (selectedSituation === sit) selectedSituation = "";
+          save();
+          renderModeDynamicArea();
+          renderCustomizeSection();
+        };
+        tag.appendChild(span);
+        tag.appendChild(del);
+        sitTags.appendChild(tag);
+      });
+    }
+
+    document.getElementById("iconSingleInput").onchange = async (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+      const targetKey = document.getElementById("iconTargetSelect").value;
+      if (!targetKey) return;
+
+      try {
+        const dataUrl = await resizeImageToDataUrl(file);
+        const backup = customIcons[targetKey];
+        customIcons[targetKey] = dataUrl;
+        if (!save()) {
+          if (backup) customIcons[targetKey] = backup;
+          else delete customIcons[targetKey];
+          return;
+        }
+        refreshAllUIs();
+        showToast(`🖼️ アイコン画像を設定しました: ${targetKey.replace(/^[^:]+:/, "")}`);
+      } catch (err) {
+        alert("画像の読み込みに失敗しました: " + err.message);
+      }
+    };
+
+    document.getElementById("iconBatchInput").onchange = async (e) => {
+      const files = Array.from(e.target.files || []);
+      e.target.value = "";
+      if (files.length === 0) return;
+
+      const targets = getAllIconTargets();
+      let matched = 0;
+      const unmatchedNames = [];
+
+      for (const file of files) {
+        const baseName = file.name.replace(/\.[^.]+$/, "").trim();
+        const found = targets.find(t => t.name === baseName);
+        if (!found) {
+          unmatchedNames.push(file.name);
+          continue;
+        }
+        try {
+          const dataUrl = await resizeImageToDataUrl(file);
+          customIcons[found.key] = dataUrl;
+          matched++;
+        } catch (err) {
+          unmatchedNames.push(file.name);
+        }
+      }
+
+      if (matched > 0) {
+        if (!save()) return;
+        refreshAllUIs();
+      }
+      let msg = `${matched}件のアイコンを一括登録しました！`;
+      if (unmatchedNames.length > 0) {
+        msg += `\n（名前が一致しなかったファイル ${unmatchedNames.length}件: ${unmatchedNames.slice(0, 5).join(", ")} など）`;
+      }
+      alert(msg);
+    };
+
+    document.getElementById("clearAllIconsBtn").onclick = () => {
+      if (Object.keys(customIcons).length === 0) return;
+      if (confirm("登録したアイコン画像をすべて削除して、元のアイコンに戻しますか？")) {
+        customIcons = {};
+        save();
+        refreshAllUIs();
+      }
+    };
+
+    document.getElementById("modeKillBtn").onclick = () => {
+      recordMode = "kill";
+      renderModeSwitch();
+      renderModeDynamicArea();
+    };
+    document.getElementById("modeDeathBtn").onclick = () => {
+      recordMode = "death";
+      renderModeSwitch();
+      renderModeDynamicArea();
+    };
+
+    document.getElementById("resetFilterStageBtn").onclick = () => {
+      filterStage = "全ステージ";
+      renderStats();
+    };
+
+    document.getElementById("undoBtn").onclick = () => {
+      if (logs.length === 0) return showToast("取り消す記録がありません");
+      const removed = logs.pop();
+      save();
+      const label = removed.type === "kill" ? `キル(${removed.detail})` : `デス(${removed.detail})`;
+      const modePrefix = removed.mode ? `${removed.mode}/` : "";
+      showToast(`取り消しました: [${modePrefix}${removed.rule}] ${label}`);
+      renderModeDynamicArea();
+      renderStats();
+    };
+
+    document.getElementById("addCustomWeaponBtn").onclick = () => {
+      const cls = document.getElementById("customWeaponClass").value;
+      const input = document.getElementById("customWeaponName");
+      const name = input.value.trim();
+      if (!name) return;
+      if (getAllWeaponsList().some(w => w.name === name)) {
+        showToast("すでに同じブキ名が登録されています");
+        return;
+      }
+      customWeapons.push({ cls, name });
+      input.value = "";
+      save();
+      renderCustomizeSection();
+      renderModeDynamicArea();
+      showToast(`ブキを追加しました: ${name}`);
+    };
+
+    document.getElementById("addSituationBtn").onclick = () => {
+      const input = document.getElementById("newSituationInput");
+      const val = input.value.trim();
+      if (!val) return;
+      if (situations.includes(val)) return showToast("すでに同じ状況原因があります");
+      situations.push(val);
+      input.value = "";
+      save();
+      renderModeDynamicArea();
+      renderCustomizeSection();
+    };
+
+    document.getElementById("resetSituationBtn").onclick = () => {
+      if (confirm("状況原因タグを初期状態に戻しますか？")) {
+        situations = [...DEFAULT_SITUATIONS];
+        selectedSituation = "";
+        save();
+        renderModeDynamicArea();
+        renderCustomizeSection();
+      }
+    };
+
+    document.getElementById("clearLogsBtn").onclick = () => {
+      if (confirm("記録したキル／デスログをすべて削除しますか？この操作は元に戻せません。")) {
+        logs = [];
+        save();
+        renderModeDynamicArea();
+        renderStats();
+      }
+    };
+
+    document.getElementById("exportCsvBtn").onclick = () => {
+      if (logs.length === 0) return alert("出力するデータがありません。");
+      const header = "日時,種別,バトルモード,バトルルール,ステージ,大分類,ブキ種/分類,相手ブキ/デス詳細,相手の発動中SP,キル要因,キルの種類,間接要因,デス立ち回り原因\n";
+      const esc = (s) => `"${String(s || "").replace(/"/g, '""')}"`;
+      const rows = logs.map(l => [
+        l.time,
+        l.type === "kill" ? "キル" : "デス",
+        l.mode || "",
+        l.rule,
+        l.stage,
+        l.category,
+        l.subGroup,
+        l.detail,
+        l.enemySp || "",
+        l.killFactor,
+        l.assist,
+        Array.isArray(l.indirect) ? l.indirect.join("・") : "",
+        l.situation
+      ].map(esc).join(",")).join("\n");
+
+      const bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
+      const blob = new Blob([bom, header + rows], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `splatoon3_barrel_stats_${toYMD(new Date())}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    renderTitleIcon();
+    renderModeSwitch();
+    renderRecordModeTabs();
+    renderRecordRuleTabs();
+    renderRecordStageUI();
+    renderModeDynamicArea();
+    renderStats();
+    renderCustomizeSection();
+  </script>
+</body>
+</html>
